@@ -1,17 +1,30 @@
 extends Node3D
 
-## HD-2D 金銮殿主场景控制器：生成角色像素立牌占位图并驱动 HUD 状态刷新。
+## HD-2D 金銮殿主场景控制器：挂载箱庭建筑/百官/宫灯、校准景深并驱动动画与 HUD。
 
-const SPRITE_WIDTH: int = 16
-const SPRITE_HEIGHT: int = 32
+const EMPEROR_CENTER_HEIGHT_OFFSET: float = 0.96
+const DOF_BLUR_AMOUNT: float = 0.09
+const DOF_NEAR_CLEAR_MARGIN: float = 4.0
+const DOF_FAR_CLEAR_MARGIN: float = 1.0
+const DOF_NEAR_TRANSITION: float = 4.5
+const DOF_FAR_TRANSITION: float = 5.0
 
+@onready var main_camera: Camera3D = $Camera3D
+@onready var throne_hall: Node3D = $ThroneHall
 @onready var emperor_sprite: Sprite3D = $EmperorSprite
 @onready var status_label: Label = $HUD/TopBar/StatusLabel
 @onready var next_turn_button: Button = $HUD/NextTurnButton
 
+var _elapsed_time: float = 0.0
+var _lanterns: Array[ThroneHallBuilder.LanternFlickerData] = []
+var _idle_characters: Array[ThroneHallBuilder.CharacterIdleData] = []
+
 
 func _ready() -> void:
 	_setup_emperor_sprite()
+	_build_throne_hall_diorama()
+	_calibrate_camera_dof()
+
 	next_turn_button.pressed.connect(_on_next_turn_button_pressed)
 	GameState.state_changed.connect(_on_game_state_changed)
 	_refresh_hud()
@@ -22,73 +35,82 @@ func _exit_tree() -> void:
 		GameState.state_changed.disconnect(_on_game_state_changed)
 
 
+func _process(delta: float) -> void:
+	_elapsed_time += delta
+	_update_lantern_flicker()
+	_update_character_idle_breathing()
+
+
 func _setup_emperor_sprite() -> void:
-	emperor_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	emperor_sprite.shaded = true
-	emperor_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	emperor_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	emperor_sprite.texture = _create_emperor_placeholder_texture()
+	var emperor_texture: ImageTexture = PixelSpriteFactory.create_emperor_texture()
+	PixelSpriteFactory.configure_hd2d_sprite(emperor_sprite, emperor_texture)
+
+	var emperor_idle: ThroneHallBuilder.CharacterIdleData = ThroneHallBuilder.CharacterIdleData.new()
+	emperor_idle.sprite = emperor_sprite
+	emperor_idle.base_scale = emperor_sprite.scale
+	emperor_idle.phase = 0.0
+	emperor_idle.speed = 1.65
+	emperor_idle.scale_y_amplitude = 0.018
+	emperor_idle.scale_x_amplitude = 0.006
+	_idle_characters.append(emperor_idle)
 
 
-func _create_emperor_placeholder_texture() -> ImageTexture:
-	var image: Image = Image.create_empty(SPRITE_WIDTH, SPRITE_HEIGHT, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0.0, 0.0, 0.0, 0.0))
+func _build_throne_hall_diorama() -> void:
+	var build_result: ThroneHallBuilder.BuildResult = ThroneHallBuilder.build_diorama(
+		throne_hall,
+		self
+	)
+	_lanterns = build_result.lanterns
+	_idle_characters.append_array(build_result.officials)
 
-	var palette: Dictionary[String, Color] = {
-		"K": Color(0.12, 0.09, 0.08, 1.0),
-		"G": Color(0.95, 0.78, 0.24, 1.0),
-		"R": Color(0.72, 0.14, 0.14, 1.0),
-		"Y": Color(0.92, 0.68, 0.16, 1.0),
-		"D": Color(0.72, 0.48, 0.10, 1.0),
-		"S": Color(0.95, 0.80, 0.66, 1.0),
-		"H": Color(0.18, 0.14, 0.14, 1.0),
-		"J": Color(0.22, 0.72, 0.56, 1.0),
-	}
 
-	var pixel_rows: PackedStringArray = PackedStringArray([
-		"................",
-		"....GGGGGGGG....",
-		"...GKKKKKKKKG...",
-		"....KRRRRRRK....",
-		"....KGGGGGGK....",
-		"....KHHHHHHK....",
-		"....KHSSSSHK....",
-		"....KSKSSKSK....",
-		"....KSSSSSSK....",
-		"....KSSHHSSK....",
-		".....KSSSSK.....",
-		"...KKKRRRRKKK...",
-		"..KYYYGGGGYYYK..",
-		"..KYYYYYYYYYYK..",
-		".KYYDYYGGYYDYYK.",
-		".KYYDYYYYYYDYYK.",
-		".KYYDYYGGYYDYYK.",
-		".KYYDYYYYYYDYYK.",
-		".KSSDGGGGGGDSSK.",
-		"..KKKGGJJGGKKK..",
-		"...KYYDGGDYYK...",
-		"...KYYDGGDYYK...",
-		"...KYYDYYDYYK...",
-		"...KYYDGGDYYK...",
-		"..KYYYDYYDYYYK..",
-		"..KYYYDGGDYYYK..",
-		"..KRRDDDDDDRRK..",
-		"..KGGGGGGGGGGK..",
-		"..KKKKKKKKKKKK..",
-		"....KHHKKHHK....",
-		"....KHHKKHHK....",
-		"...KKKKKKKKKK...",
-	])
+func _calibrate_camera_dof() -> void:
+	var camera_attrs: CameraAttributesPractical = main_camera.attributes as CameraAttributesPractical
+	if camera_attrs == null:
+		camera_attrs = CameraAttributesPractical.new()
+		main_camera.attributes = camera_attrs
 
-	for y: int in range(SPRITE_HEIGHT):
-		var row: String = pixel_rows[y]
-		for x: int in range(SPRITE_WIDTH):
-			var pixel_code: String = row.substr(x, 1)
-			if palette.has(pixel_code):
-				var pixel_color: Color = palette[pixel_code]
-				image.set_pixel(x, y, pixel_color)
+	var emperor_focus_world: Vector3 = emperor_sprite.global_position + Vector3(
+		0.0,
+		EMPEROR_CENTER_HEIGHT_OFFSET,
+		0.0
+	)
+	var emperor_focus_local: Vector3 = main_camera.to_local(emperor_focus_world)
+	var focus_depth: float = maxf(2.0, -emperor_focus_local.z)
 
-	return ImageTexture.create_from_image(image)
+	camera_attrs.dof_blur_far_enabled = true
+	camera_attrs.dof_blur_far_distance = focus_depth + DOF_FAR_CLEAR_MARGIN
+	camera_attrs.dof_blur_far_transition = DOF_FAR_TRANSITION
+	camera_attrs.dof_blur_near_enabled = true
+	camera_attrs.dof_blur_near_distance = maxf(0.5, focus_depth - DOF_NEAR_CLEAR_MARGIN)
+	camera_attrs.dof_blur_near_transition = DOF_NEAR_TRANSITION
+	camera_attrs.dof_blur_amount = DOF_BLUR_AMOUNT
+
+
+func _update_lantern_flicker() -> void:
+	for lantern: ThroneHallBuilder.LanternFlickerData in _lanterns:
+		var primary_wave: float = sin(_elapsed_time * lantern.speed + lantern.phase)
+		var harmonic_wave: float = sin(
+			_elapsed_time * (lantern.speed * 2.17) + lantern.phase * 1.37
+		)
+		var flicker: float = primary_wave * 0.7 + harmonic_wave * 0.3
+
+		lantern.light.light_energy = maxf(
+			0.5,
+			lantern.base_energy + flicker * lantern.amplitude
+		)
+		lantern.glow_material.emission_energy_multiplier = maxf(
+			1.0,
+			lantern.base_emission_energy + flicker * 0.32
+		)
+
+
+func _update_character_idle_breathing() -> void:
+	for character: ThroneHallBuilder.CharacterIdleData in _idle_characters:
+		var breath_wave: float = sin(_elapsed_time * character.speed + character.phase)
+		var scale_y: float = character.base_scale.y * (1.0 + breath_wave * character.scale_y_amplitude)
+		var scale_x: float = character.base_scale.x * (1.0 - breath_wave * character.scale_x_amplitude)
+		character.sprite.scale = Vector3(scale_x, scale_y, character.base_scale.z)
 
 
 func _on_next_turn_button_pressed() -> void:

@@ -4,25 +4,27 @@
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
-background_color = Color(0.08, 0.06, 0.06, 1)
+background_color = Color(0.06, 0.045, 0.045, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.95, 0.78, 0.56, 1)
-ambient_light_energy = 0.45
-tonemap_mode = 2
+ambient_light_color = Color(0.92, 0.74, 0.52, 1)
+ambient_light_energy = 0.32
+tonemap_mode = 3
+tonemap_exposure = 0.95
 glow_enabled = true
-glow_intensity = 0.6
-glow_strength = 0.85
-glow_bloom = 0.15
+glow_intensity = 0.45
+glow_strength = 0.75
+glow_bloom = 0.12
 glow_blend_mode = 1
+glow_hdr_threshold = 1.15
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_main"]
 dof_blur_far_enabled = true
-dof_blur_far_distance = 16.0
-dof_blur_far_transition = 6.0
+dof_blur_far_distance = 17.5
+dof_blur_far_transition = 5.0
 dof_blur_near_enabled = true
-dof_blur_near_distance = 8.0
-dof_blur_near_transition = 4.0
-dof_blur_amount = 0.06
+dof_blur_near_distance = 12.5
+dof_blur_near_transition = 4.5
+dof_blur_amount = 0.09
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
 albedo_color = Color(0.18, 0.18, 0.2, 1)
@@ -56,18 +58,19 @@ script = ExtResource("1_main_script")
 environment = SubResource("Environment_main")
 
 [node name="PalaceLanternLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 4.5, -2.5)
-light_color = Color(1, 0.78, 0.42, 1)
-light_energy = 4.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, -3.5)
+light_color = Color(1, 0.8, 0.48, 1)
+light_energy = 2.0
 shadow_enabled = true
-omni_range = 20.0
-omni_attenuation = 1.2
+shadow_bias = 0.08
+omni_range = 18.0
+omni_attenuation = 1.25
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 8.68, 5.33)
+transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 9.32, 9.88)
 attributes = SubResource("CameraAttributesPractical_main")
 current = true
-fov = 40.0
+fov = 42.0
 
 [node name="ThroneHall" type="Node3D" parent="."]
 
