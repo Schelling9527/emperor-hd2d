@@ -1,0 +1,137 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main_script"]
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.08, 0.06, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.95, 0.78, 0.56, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.6
+glow_strength = 0.85
+glow_bloom = 0.15
+glow_blend_mode = 1
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_main"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 16.0
+dof_blur_far_transition = 6.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 8.0
+dof_blur_near_transition = 4.0
+dof_blur_amount = 0.06
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.18, 0.18, 0.2, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_step1"]
+albedo_color = Color(0.28, 0.25, 0.26, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_step2"]
+albedo_color = Color(0.4, 0.12, 0.12, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_step3"]
+albedo_color = Color(0.52, 0.14, 0.13, 1)
+roughness = 0.75
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0.12, 0.08, 0.08, 0.88)
+border_width_bottom = 2
+border_color = Color(0.76, 0.58, 0.24, 0.9)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="PalaceLanternLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 4.5, -2.5)
+light_color = Color(1, 0.78, 0.42, 1)
+light_energy = 4.0
+shadow_enabled = true
+omni_range = 20.0
+omni_attenuation = 1.2
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 8.68, 5.33)
+attributes = SubResource("CameraAttributesPractical_main")
+current = true
+fov = 40.0
+
+[node name="ThroneHall" type="Node3D" parent="."]
+
+[node name="HallFloor" type="CSGBox3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+use_collision = true
+size = Vector3(24, 0.5, 20)
+material = SubResource("StandardMaterial3D_floor")
+
+[node name="Step1" type="CSGBox3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -4)
+use_collision = true
+size = Vector3(12, 0.4, 8)
+material = SubResource("StandardMaterial3D_step1")
+
+[node name="Step2" type="CSGBox3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -5)
+use_collision = true
+size = Vector3(10, 0.4, 6)
+material = SubResource("StandardMaterial3D_step2")
+
+[node name="Step3" type="CSGBox3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -6)
+use_collision = true
+size = Vector3(8, 0.4, 4)
+material = SubResource("StandardMaterial3D_step3")
+
+[node name="EmperorSprite" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -5.2)
+offset = Vector2(0, 16)
+pixel_size = 0.06
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="PanelContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 52.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="StatusLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.91, 0.78, 1)
+theme_override_font_sizes/font_size = 20
+text = "第 1 年 1 月 | 国库：1000 | 粮草：500 | 民心：60"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextTurnButton" type="Button" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -168.0
+offset_top = -68.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 18
+text = "下一回合"
