@@ -5,6 +5,8 @@ extends RefCounted
 
 const DEFAULT_DATA_PATH: String = "res://data/memorials.json"
 const EFFECT_KEYS: Array[String] = ["treasury", "grain", "popularity"]
+const ROLE_CIVIL: String = "civil"
+const ROLE_MILITARY: String = "military"
 
 var _memorials: Array[Dictionary] = []
 var _last_drawn_ids: Array[String] = []
@@ -108,6 +110,7 @@ func _sanitize_memorial(raw_item: Variant, index: int) -> Dictionary:
 
 	var item: Dictionary = raw_item
 	var mem_id: String = _read_non_empty_string(item, "id", "memorial_%d" % index)
+	var role_value: String = _sanitize_role(item)
 	var title: String = _read_non_empty_string(item, "title", "无题奏折")
 	var sender: String = _read_non_empty_string(item, "sender", "朝中大臣")
 	var content: String = _read_non_empty_string(
@@ -133,11 +136,19 @@ func _sanitize_memorial(raw_item: Variant, index: int) -> Dictionary:
 
 	return {
 		"id": mem_id,
+		"role": role_value,
 		"title": title,
 		"sender": sender,
 		"content": content,
 		"options": clean_options,
 	}
+
+
+func _sanitize_role(item: Dictionary) -> String:
+	var raw_role: String = _read_non_empty_string(item, "role", "").to_lower()
+	if raw_role == ROLE_CIVIL or raw_role == ROLE_MILITARY:
+		return raw_role
+	return ROLE_CIVIL if _rng.randi_range(0, 1) == 0 else ROLE_MILITARY
 
 
 func _sanitize_option(raw_option: Variant, option_index: int) -> Dictionary:

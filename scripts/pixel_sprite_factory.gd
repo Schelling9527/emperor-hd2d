@@ -9,6 +9,7 @@ const DEFAULT_PIXEL_SIZE: float = 0.06
 const DEFAULT_VERTICAL_COMPENSATION: float = 1.28
 const FLOOR_TILE_SIZE: int = 32
 const SMOKE_PUFF_SIZE: int = 16
+const ICON_SIZE: int = 16
 
 
 static func configure_hd2d_sprite(sprite: Sprite3D, texture: ImageTexture) -> void:
@@ -260,6 +261,51 @@ static func create_incense_puff_texture() -> ImageTexture:
 			var t: float = clampf(1.0 - dist / max_radius, 0.0, 1.0)
 			var alpha: float = t * t * 0.85
 			image.set_pixel(x, y, Color(0.95, 0.96, 0.98, alpha))
+
+	return ImageTexture.create_from_image(image)
+
+
+static func create_memorial_icon_texture() -> ImageTexture:
+	## 动态生成 16x16 高对比度金色奏折感叹号（!）像素气泡图标。
+	var palette: Dictionary[String, Color] = {
+		"K": Color(0.14, 0.06, 0.04, 1.0),
+		"G": Color(0.98, 0.80, 0.24, 1.0),
+		"Y": Color(1.00, 0.94, 0.72, 1.0),
+		"R": Color(0.84, 0.12, 0.10, 1.0),
+		"W": Color(1.00, 1.00, 0.96, 1.0),
+	}
+
+	var icon_rows: Array[String] = [
+		"....KKKKKKKK....",
+		"..KKGGGGGGGGKK..",
+		".KGGYYYYYYYYGGK.",
+		".KGYWYYRRYYWYGK.",
+		"KGYWYYYRRYYYWYGK",
+		"KGYYYYYRRYYYYYGK",
+		"KGYYYYYRRYYYYYGK",
+		"KGYYYYYRRYYYYYGK",
+		"KGYYYYYRRYYYYYGK",
+		"KGYYYYYYYYYYYYGK",
+		".KGYYYYRRYYYYGK.",
+		".KGGYYYRRYYYGGK.",
+		"..KKGGGGGGGGKK..",
+		"....KKKGGKKK....",
+		"......KGGK......",
+		".......KK.......",
+	]
+
+	var image: Image = Image.create_empty(ICON_SIZE, ICON_SIZE, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.0, 0.0, 0.0, 0.0))
+
+	var row_count: int = mini(ICON_SIZE, icon_rows.size())
+	for y: int in range(row_count):
+		var row: String = icon_rows[y]
+		var col_count: int = mini(ICON_SIZE, row.length())
+		for x: int in range(col_count):
+			var pixel_code: String = row.substr(x, 1)
+			if palette.has(pixel_code):
+				var pixel_color: Color = palette[pixel_code]
+				image.set_pixel(x, y, pixel_color)
 
 	return ImageTexture.create_from_image(image)
 

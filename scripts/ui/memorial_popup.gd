@@ -5,6 +5,7 @@ extends Control
 
 signal option_selected(effects: Dictionary, result_text: String)
 signal closed
+signal deferred
 
 const EFFECT_LABELS: Dictionary[String, String] = {
 	"treasury": "国库",
@@ -124,7 +125,7 @@ func _on_option_button_pressed(effects: Dictionary, result_text: String) -> void
 	else:
 		effect_summary_label.text = "国力变动：%s" % effects_text
 
-	continue_button.text = "批阅下一份" if _has_more_memorials else "批毕归案"
+	continue_button.text = "宣旨归班" if _has_more_memorials else "批毕归案"
 	option_selected.emit(effects, result_text)
 
 
@@ -135,6 +136,7 @@ func _on_continue_button_pressed() -> void:
 
 func _on_defer_button_pressed() -> void:
 	visible = false
+	deferred.emit()
 
 
 func _format_effects_text(effects: Dictionary) -> String:

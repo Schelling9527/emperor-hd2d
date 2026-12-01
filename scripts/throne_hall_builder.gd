@@ -26,7 +26,8 @@ class CharacterIdleData extends RefCounted:
 
 class BuildResult extends RefCounted:
 	var lanterns: Array[LanternFlickerData] = []
-	var officials: Array[CharacterIdleData] = []
+	var civil_officials: Array[CourtOfficial] = []
+	var military_officials: Array[CourtOfficial] = []
 	var dust_particles: GPUParticles3D
 
 
@@ -133,7 +134,7 @@ static func build_diorama(
 		crimson_tassel_mat,
 		rng
 	)
-	result.officials = _build_officials(officials_parent, rng)
+	_build_officials(officials_parent, rng, result)
 	result.dust_particles = _build_golden_dust_particles(throne_hall_root)
 
 	return result
@@ -1211,14 +1212,14 @@ static func _build_palace_lanterns(
 
 static func _build_officials(
 	parent: Node3D,
-	rng: RandomNumberGenerator
-) -> Array[CharacterIdleData]:
+	rng: RandomNumberGenerator,
+	result: BuildResult
+) -> void:
 	var officials_root: Node3D = Node3D.new()
 	officials_root.name = "CourtOfficials"
 	parent.add_child(officials_root)
 
-	var idle_list: Array[CharacterIdleData] = []
-
+	var bubble_texture: ImageTexture = PixelSpriteFactory.create_memorial_icon_texture()
 	var civil_textures: Array[ImageTexture] = [
 		PixelSpriteFactory.create_civil_official_texture(0),
 		PixelSpriteFactory.create_civil_official_texture(1),
@@ -1242,39 +1243,32 @@ static func _build_officials(
 	]
 
 	for i: int in range(civil_positions.size()):
-		var sprite: Sprite3D = Sprite3D.new()
-		sprite.name = "CivilOfficial_%d" % (i + 1)
-		sprite.position = civil_positions[i]
-		PixelSpriteFactory.configure_hd2d_sprite(sprite, civil_textures[i % civil_textures.size()])
-		officials_root.add_child(sprite)
-		idle_list.append(_create_idle_data(sprite, rng))
+		var official: CourtOfficial = CourtOfficial.new()
+		official.name = "CivilOfficial_%d" % (i + 1)
+		official.setup(
+			"civil",
+			civil_positions[i],
+			civil_textures[i % civil_textures.size()],
+			bubble_texture,
+			rng.randf_range(0.0, TAU),
+			rng.randf_range(1.7, 2.25)
+		)
+		officials_root.add_child(official)
+		result.civil_officials.append(official)
 
 	for i: int in range(military_positions.size()):
-		var sprite: Sprite3D = Sprite3D.new()
-		sprite.name = "MilitaryOfficial_%d" % (i + 1)
-		sprite.position = military_positions[i]
-		PixelSpriteFactory.configure_hd2d_sprite(
-			sprite,
-			military_textures[i % military_textures.size()]
+		var official: CourtOfficial = CourtOfficial.new()
+		official.name = "MilitaryOfficial_%d" % (i + 1)
+		official.setup(
+			"military",
+			military_positions[i],
+			military_textures[i % military_textures.size()],
+			bubble_texture,
+			rng.randf_range(0.0, TAU),
+			rng.randf_range(1.7, 2.25)
 		)
-		officials_root.add_child(sprite)
-		idle_list.append(_create_idle_data(sprite, rng))
-
-	return idle_list
-
-
-static func _create_idle_data(
-	sprite: Sprite3D,
-	rng: RandomNumberGenerator
-) -> CharacterIdleData:
-	var data: CharacterIdleData = CharacterIdleData.new()
-	data.sprite = sprite
-	data.base_scale = sprite.scale
-	data.phase = rng.randf_range(0.0, TAU)
-	data.speed = rng.randf_range(1.7, 2.25)
-	data.scale_y_amplitude = 0.020
-	data.scale_x_amplitude = 0.007
-	return data
+		officials_root.add_child(official)
+		result.military_officials.append(official)
 
 
 static func _build_golden_dust_particles(parent: Node3D) -> GPUParticles3D:

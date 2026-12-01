@@ -1,6 +1,6 @@
 extends Node3D
 
-## HD-2D 金銮殿主场景控制器：挂载箱庭建筑/陈设/百官/宫灯、校准长焦景深并驱动奏折审批与 HUD。
+## HD-2D 金銮殿主场景控制器：挂载箱庭建筑/陈设/百官/宫灯、校准景深并驱动 3D 大臣出列上奏闭环。
 
 const EMPEROR_CENTER_HEIGHT_OFFSET: float = 1.23
 const DOF_BLUR_AMOUNT: float = 0.055
@@ -21,15 +21,23 @@ const MEMORIAL_POPUP_SCENE: PackedScene = preload("res://scenes/ui/memorial_popu
 
 var _elapsed_time: float = 0.0
 var _lanterns: Array[ThroneHallBuilder.LanternFlickerData] = []
-var _idle_characters: Array[ThroneHallBuilder.CharacterIdleData] = []
+var _emperor_idle: ThroneHallBuilder.CharacterIdleData
+
+var _civil_officials: Array[CourtOfficial] = []
+var _military_officials: Array[CourtOfficial] = []
+var _all_officials: Array[CourtOfficial] = []
+var _bound_officials_order: Array[CourtOfficial] = []
 
 var _memorial_manager: MemorialManager
-var _pending_memorials: Array[Dictionary] = []
+var _assign_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _turn_total_memorials: int = 0
 var _completed_memorials_this_turn: int = 0
+var _active_official: CourtOfficial = null
+var _is_official_transitioning: bool = false
 
 var _memorial_popup: MemorialPopup
 var _review_memorials_button: Button
+var _hint_panel: PanelContainer
 var _toast_panel: PanelContainer
 var _toast_label: Label
 var _toast_tween: Tween
@@ -37,6 +45,7 @@ var _status_pulse_tween: Tween
 
 
 func _ready() -> void:
+	_assign_rng.randomize()
 	_setup_emperor_sprite()
 	_build_throne_hall_diorama()
 	_calibrate_camera_dof()
@@ -59,21 +68,20 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	_elapsed_time += delta
 	_update_lantern_flicker()
-	_update_character_idle_breathing()
+	_update_emperor_idle_breathing()
 
 
 func _setup_emperor_sprite() -> void:
 	var emperor_texture: ImageTexture = PixelSpriteFactory.create_emperor_texture()
 	PixelSpriteFactory.configure_hd2d_sprite(emperor_sprite, emperor_texture)
 
-	var emperor_idle: ThroneHallBuilder.CharacterIdleData = ThroneHallBuilder.CharacterIdleData.new()
-	emperor_idle.sprite = emperor_sprite
-	emperor_idle.base_scale = emperor_sprite.scale
-	emperor_idle.phase = 0.0
-	emperor_idle.speed = 1.65
-	emperor_idle.scale_y_amplitude = 0.016
-	emperor_idle.scale_x_amplitude = 0.005
-	_idle_characters.append(emperor_idle)
+	_emperor_idle = ThroneHallBuilder.CharacterIdleData.new()
+	_emperor_idle.sprite = emperor_sprite
+	_emperor_idle.base_scale = emperor_sprite.scale
+	_emperor_idle.phase = 0.0
+	_emperor_idle.speed = 1.65
+	_emperor_idle.scale_y_amplitude = 0.016
+	_emperor_idle.scale_x_amplitude = 0.005
 
 
 func _build_throne_hall_diorama() -> void:
@@ -82,7 +90,15 @@ func _build_throne_hall_diorama() -> void:
 		self
 	)
 	_lanterns = build_result.lanterns
-	_idle_characters.append_array(build_result.officials)
+	_civil_officials = build_result.civil_officials
+	_military_officials = build_result.military_officials
+
+	_all_officials.clear()
+	_all_officials.append_array(_civil_officials)
+	_all_officials.append_array(_military_officials)
+
+	for official: CourtOfficial in _all_officials:
+		official.clicked.connect(_on_official_clicked)
 
 
 func _calibrate_camera_dof() -> void:
@@ -109,7 +125,7 @@ func _calibrate_camera_dof() -> void:
 
 
 func _setup_memorial_ui() -> void:
-	# 1. 右下角（“下一回合”按钮左侧）醒目的“批阅奏折”按钮
+	# 1. 右下角（“下一回合”按钮左侧）醒目的“批阅奏折”快捷按钮
 	_review_memorials_button = Button.new()
 	_review_memorials_button.name = "ReviewMemorialsButton"
 	_review_memorials_button.anchor_left = 1.0
@@ -130,7 +146,41 @@ func _setup_memorial_ui() -> void:
 	_review_memorials_button.pressed.connect(_on_review_memorials_button_pressed)
 	hud_layer.add_child(_review_memorials_button)
 
-	# 2. 顶部下方简短朝堂批复反馈横幅
+	# 2. 左下角极简操作提示条（本月政务全部批完后自动隐藏）
+	_hint_panel = PanelContainer.new()
+	_hint_panel.name = "CourtHintPanel"
+	_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint_panel.anchor_left = 0.0
+	_hint_panel.anchor_top = 1.0
+	_hint_panel.anchor_right = 0.0
+	_hint_panel.anchor_bottom = 1.0
+	_hint_panel.offset_left = 24.0
+	_hint_panel.offset_top = -60.0
+	_hint_panel.offset_right = 334.0
+	_hint_panel.offset_bottom = -20.0
+	_hint_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+
+	var hint_style: StyleBoxFlat = StyleBoxFlat.new()
+	hint_style.bg_color = Color(0.12, 0.08, 0.07, 0.82)
+	hint_style.border_color = Color(0.76, 0.58, 0.24, 0.75)
+	hint_style.set_border_width_all(1)
+	hint_style.set_corner_radius_all(4)
+	hint_style.content_margin_left = 14.0
+	hint_style.content_margin_top = 6.0
+	hint_style.content_margin_right = 14.0
+	hint_style.content_margin_bottom = 6.0
+	_hint_panel.add_theme_stylebox_override("panel", hint_style)
+
+	var hint_label: Label = Label.new()
+	hint_label.name = "HintLabel"
+	hint_label.text = "点击头顶有标记的大臣出列上奏"
+	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint_label.add_theme_font_size_override("font_size", 15)
+	hint_label.add_theme_color_override("font_color", Color(0.95, 0.89, 0.72, 0.95))
+	_hint_panel.add_child(hint_label)
+	hud_layer.add_child(_hint_panel)
+
+	# 3. 顶部下方简短朝堂批复反馈横幅
 	_toast_panel = PanelContainer.new()
 	_toast_panel.name = "CourtFeedbackToast"
 	_toast_panel.visible = false
@@ -166,10 +216,11 @@ func _setup_memorial_ui() -> void:
 	_toast_panel.add_child(_toast_label)
 	hud_layer.add_child(_toast_panel)
 
-	# 3. 实例化独立奏折审批弹窗子场景（挂于 HUD 最顶层）
+	# 4. 实例化独立奏折审批弹窗子场景（挂于 HUD 最顶层）
 	_memorial_popup = MEMORIAL_POPUP_SCENE.instantiate() as MemorialPopup
 	_memorial_popup.option_selected.connect(_on_memorial_option_selected)
 	_memorial_popup.closed.connect(_on_memorial_popup_closed)
+	_memorial_popup.deferred.connect(_on_memorial_popup_deferred)
 	hud_layer.add_child(_memorial_popup)
 
 
@@ -201,65 +252,198 @@ func _apply_review_button_styles(btn: Button) -> void:
 
 
 func _draw_memorials_for_current_turn() -> void:
-	_pending_memorials = _memorial_manager.draw_turn_memorials(MEMORIALS_PER_TURN)
-	_turn_total_memorials = _pending_memorials.size()
+	for official: CourtOfficial in _all_officials:
+		official.clear_memorial()
+	_bound_officials_order.clear()
+	_active_official = null
 	_completed_memorials_this_turn = 0
+
+	var drawn_memorials: Array[Dictionary] = _memorial_manager.draw_turn_memorials(MEMORIALS_PER_TURN)
+	var available_civil: Array[CourtOfficial] = _civil_officials.duplicate()
+	var available_military: Array[CourtOfficial] = _military_officials.duplicate()
+	_shuffle_officials(available_civil)
+	_shuffle_officials(available_military)
+
+	for memorial: Dictionary in drawn_memorials:
+		var role_str: String = str(memorial.get("role", MemorialManager.ROLE_CIVIL))
+		var target_official: CourtOfficial = _pick_available_official(
+			role_str,
+			available_civil,
+			available_military
+		)
+		if target_official == null:
+			continue
+		target_official.assign_memorial(memorial)
+		_bound_officials_order.append(target_official)
+
+	_turn_total_memorials = _bound_officials_order.size()
+	_set_officials_interaction_enabled(true)
 	_update_memorial_controls()
 
 
+func _pick_available_official(
+	role_str: String,
+	available_civil: Array[CourtOfficial],
+	available_military: Array[CourtOfficial]
+) -> CourtOfficial:
+	if role_str == MemorialManager.ROLE_MILITARY:
+		if not available_military.is_empty():
+			return available_military.pop_back() as CourtOfficial
+		if not available_civil.is_empty():
+			return available_civil.pop_back() as CourtOfficial
+	else:
+		if not available_civil.is_empty():
+			return available_civil.pop_back() as CourtOfficial
+		if not available_military.is_empty():
+			return available_military.pop_back() as CourtOfficial
+	return null
+
+
+func _shuffle_officials(list: Array[CourtOfficial]) -> void:
+	for i: int in range(list.size() - 1, 0, -1):
+		var swap_idx: int = _assign_rng.randi_range(0, i)
+		var tmp: CourtOfficial = list[i]
+		list[i] = list[swap_idx]
+		list[swap_idx] = tmp
+
+
+func _get_remaining_memorial_count() -> int:
+	var count: int = 0
+	for official: CourtOfficial in _bound_officials_order:
+		if is_instance_valid(official) and official.has_memorial():
+			count += 1
+	return count
+
+
+func _find_first_pending_official() -> CourtOfficial:
+	for official: CourtOfficial in _bound_officials_order:
+		if is_instance_valid(official) and official.has_memorial():
+			return official
+	return null
+
+
+func _set_officials_interaction_enabled(enabled: bool) -> void:
+	for official: CourtOfficial in _all_officials:
+		if is_instance_valid(official):
+			official.set_interaction_enabled(enabled)
+
+
 func _update_memorial_controls() -> void:
-	var remaining: int = _pending_memorials.size()
+	var remaining: int = _get_remaining_memorial_count()
+	var is_busy: bool = _is_official_transitioning or _memorial_popup.visible
+
 	if remaining > 0:
-		_review_memorials_button.disabled = false
+		_review_memorials_button.disabled = is_busy
 		_review_memorials_button.text = "批阅奏折 (%d)" % remaining
 		next_turn_button.disabled = true
 		next_turn_button.tooltip_text = "尚有 %d 份奏折待批阅，批毕方可推进下一回合" % remaining
+		_hint_panel.visible = not _memorial_popup.visible
 	else:
 		_review_memorials_button.disabled = true
 		_review_memorials_button.text = "本月政务已毕"
-		next_turn_button.disabled = false
+		next_turn_button.disabled = is_busy
 		next_turn_button.tooltip_text = "进入下一月并自动结算税收与粮草"
+		_hint_panel.visible = false
 
 
-func _open_next_pending_memorial() -> void:
-	if _pending_memorials.is_empty():
+func _begin_official_audience(official: CourtOfficial) -> void:
+	if _is_official_transitioning or _memorial_popup.visible:
 		return
-	var current_memorial: Dictionary = _pending_memorials[0]
+	if official == null or not official.has_memorial():
+		return
+
+	_is_official_transitioning = true
+	_active_official = official
+	_set_officials_interaction_enabled(false)
+	_update_memorial_controls()
+
+	var step_out_tween: Tween = official.play_step_out()
+	await step_out_tween.finished
+
+	if not is_instance_valid(self) or not is_instance_valid(official):
+		return
+
+	_is_official_transitioning = false
 	var current_number: int = _completed_memorials_this_turn + 1
-	_memorial_popup.open_memorial(current_memorial, current_number, _turn_total_memorials)
+	_memorial_popup.open_memorial(
+		official.get_memorial(),
+		current_number,
+		_turn_total_memorials
+	)
+	_update_memorial_controls()
+
+
+func _on_official_clicked(official: CourtOfficial) -> void:
+	_begin_official_audience(official)
 
 
 func _on_review_memorials_button_pressed() -> void:
-	_open_next_pending_memorial()
+	var next_official: CourtOfficial = _find_first_pending_official()
+	if next_official != null:
+		_begin_official_audience(next_official)
 
 
 func _on_memorial_option_selected(effects: Dictionary, result_text: String) -> void:
 	GameState.apply_effects(effects)
-	if not _pending_memorials.is_empty():
-		_pending_memorials.remove_at(0)
-	_completed_memorials_this_turn += 1
-	_update_memorial_controls()
 	_pulse_status_bar()
 	_show_feedback_toast("【朱批】%s" % result_text)
 
 
 func _on_memorial_popup_closed() -> void:
-	if not _pending_memorials.is_empty():
-		_open_next_pending_memorial()
-	else:
+	_is_official_transitioning = true
+	_update_memorial_controls()
+
+	if is_instance_valid(_active_official):
+		var returning_official: CourtOfficial = _active_official
+		returning_official.clear_memorial()
+		_completed_memorials_this_turn += 1
+		_update_memorial_controls()
+
+		var step_back_tween: Tween = returning_official.play_step_back()
+		await step_back_tween.finished
+
+	if not is_instance_valid(self):
+		return
+
+	_active_official = null
+	_is_official_transitioning = false
+	_set_officials_interaction_enabled(true)
+	_update_memorial_controls()
+
+	if _get_remaining_memorial_count() == 0:
 		_show_feedback_toast("本月政务已毕，可点击「下一回合」推进时令。")
 
 
+func _on_memorial_popup_deferred() -> void:
+	_is_official_transitioning = true
+	_update_memorial_controls()
+
+	if is_instance_valid(_active_official):
+		var step_back_tween: Tween = _active_official.play_step_back()
+		await step_back_tween.finished
+
+	if not is_instance_valid(self):
+		return
+
+	_active_official = null
+	_is_official_transitioning = false
+	_set_officials_interaction_enabled(true)
+	_update_memorial_controls()
+
+
 func _on_next_turn_button_pressed() -> void:
-	if not _pending_memorials.is_empty():
-		_show_feedback_toast("尚有 %d 份奏折未批阅，请先处理本月政务。" % _pending_memorials.size())
+	if _is_official_transitioning or _memorial_popup.visible:
+		return
+	var remaining: int = _get_remaining_memorial_count()
+	if remaining > 0:
+		_show_feedback_toast("尚有 %d 份奏折未批阅，请先处理本月政务。" % remaining)
 		return
 	GameState.next_turn()
 	_draw_memorials_for_current_turn()
 	_show_feedback_toast("第 %d 年 %d 月早朝启幕，新呈奏折 %d 份。" % [
 		GameState.year,
 		GameState.month,
-		_pending_memorials.size(),
+		_get_remaining_memorial_count(),
 	])
 
 
@@ -306,12 +490,13 @@ func _update_lantern_flicker() -> void:
 		)
 
 
-func _update_character_idle_breathing() -> void:
-	for character: ThroneHallBuilder.CharacterIdleData in _idle_characters:
-		var breath_wave: float = sin(_elapsed_time * character.speed + character.phase)
-		var scale_y: float = character.base_scale.y * (1.0 + breath_wave * character.scale_y_amplitude)
-		var scale_x: float = character.base_scale.x * (1.0 - breath_wave * character.scale_x_amplitude)
-		character.sprite.scale = Vector3(scale_x, scale_y, character.base_scale.z)
+func _update_emperor_idle_breathing() -> void:
+	if _emperor_idle == null:
+		return
+	var breath_wave: float = sin(_elapsed_time * _emperor_idle.speed + _emperor_idle.phase)
+	var scale_y: float = _emperor_idle.base_scale.y * (1.0 + breath_wave * _emperor_idle.scale_y_amplitude)
+	var scale_x: float = _emperor_idle.base_scale.x * (1.0 - breath_wave * _emperor_idle.scale_x_amplitude)
+	_emperor_idle.sprite.scale = Vector3(scale_x, scale_y, _emperor_idle.base_scale.z)
 
 
 func _on_game_state_changed() -> void:
