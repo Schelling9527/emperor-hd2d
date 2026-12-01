@@ -1,0 +1,299 @@
+{
+  "memorials": [
+    {
+      "id": "mem_jiangnan_flood",
+      "title": "江南水患赈灾折",
+      "sender": "户部尚书 · 沈砚",
+      "content": "臣启陛下：入夏以来江南连降暴雨，太湖水位暴涨，苏松常三府低洼农田尽遭淹没，数万灾民流离失所。地方官仓存粮已见底，若不速发钱粮安抚，恐酿民变，伏乞圣裁。",
+      "options": [
+        {
+          "label": "开仓放粮，免税三月",
+          "effects": {
+            "treasury": -220,
+            "grain": -160,
+            "popularity": 12
+          },
+          "result_text": "旨下江南，官仓大开，灾民涕泪感戴圣恩，四境渐安。"
+        },
+        {
+          "label": "只拨银两，责令地方自筹",
+          "effects": {
+            "treasury": -120,
+            "popularity": 4
+          },
+          "result_text": "赈银虽至，但粮价高企，地方勉强稳住局势，民间仍有微词。"
+        },
+        {
+          "label": "严令富户捐输，朝廷暂不发帑",
+          "effects": {
+            "treasury": 40,
+            "grain": -40,
+            "popularity": -9
+          },
+          "result_text": "乡绅敷衍塞责，灾民所得甚微，江南流言四起，民心受挫。"
+        }
+      ]
+    },
+    {
+      "id": "mem_yellow_river_dike",
+      "title": "黄河险工岁修折",
+      "sender": "工部侍郎 · 陆崇文",
+      "content": "臣查勘河南段黄河堤防，兰阳至考城一带沙堤年久失修，伏汛将至，已有渗漏管涌之险。今欲征调民夫、采办石料夯筑加高，工期需两月，耗费银米颇巨，恳请陛下早作定夺。",
+      "options": [
+        {
+          "label": "足额拨银雇工，以工代赈",
+          "effects": {
+            "treasury": -260,
+            "grain": -90,
+            "popularity": 10
+          },
+          "result_text": "民夫领饷筑堤，士气高昂，秋汛安澜无虞，沿河百姓称颂。"
+        },
+        {
+          "label": "强征徭役，仅补修最险数段",
+          "effects": {
+            "treasury": -80,
+            "grain": -30,
+            "popularity": -7
+          },
+          "result_text": "险段虽暂得加固，然农忙征夫惹来怨声载道，工部亦暗忧后患。"
+        }
+      ]
+    },
+    {
+      "id": "mem_border_military_pay",
+      "title": "九边军饷告急折",
+      "sender": "兵部尚书 · 霍峥",
+      "content": "臣闻宣府、大同二镇边军已欠饷两月，冬衣与战马草料皆告短缺。近来漠北游骑频频南下窥伺，将士虽有死战之心，难耐饥寒交迫。若军饷再延，恐边墙难守，臣不敢不奏。",
+      "options": [
+        {
+          "label": "星夜调拨现银与军粮补足",
+          "effects": {
+            "treasury": -240,
+            "grain": -140,
+            "popularity": 8
+          },
+          "result_text": "饷银粮草如期抵边，三军欢呼雷动，北疆防务转危为安。"
+        },
+        {
+          "label": "先发半饷，允边镇就地屯田",
+          "effects": {
+            "treasury": -110,
+            "grain": 40,
+            "popularity": 2
+          },
+          "result_text": "边军暂得喘息，屯田之策徐徐展开，然将领仍盼朝廷早补欠饷。"
+        },
+        {
+          "label": "令兵部核减虚额，暂缓发饷",
+          "effects": {
+            "treasury": 90,
+            "popularity": -10
+          },
+          "result_text": "清核虽追回部分空饷，但边关哗噪不止，百姓亦忧胡骑南侵。"
+        }
+      ]
+    },
+    {
+      "id": "mem_imperial_exam_fraud",
+      "title": "顺天乡试舞弊弹劾折",
+      "sender": "左都御史 · 裴清",
+      "content": "臣接密报，本届顺天乡试考官疑受京中勋贵重贿，暗通关节、调换朱卷，致寒门举子多人落第。现贡院外群情激愤，士林哗然。此案牵连甚广，究系严查重办还是从轻发落，请旨定夺。",
+      "options": [
+        {
+          "label": "锁拿主考，抄没赃银重审复试",
+          "effects": {
+            "treasury": 180,
+            "popularity": 11
+          },
+          "result_text": "贪官伏法，赃银充入国库，寒门学子奔走相告，朝纲为之一振。"
+        },
+        {
+          "label": "斥退涉案考官，补录寒门士子",
+          "effects": {
+            "treasury": -40,
+            "popularity": 5
+          },
+          "result_text": "风波得以平息，士林情绪渐缓，然御史台仍叹未能斩草除根。"
+        },
+        {
+          "label": "顾全勋贵颜面，压下风声不究",
+          "effects": {
+            "treasury": 100,
+            "popularity": -14
+          },
+          "result_text": "勋贵暗喜献金示好，然天下读书人寒心，京师茶肆议论纷纷。"
+        }
+      ]
+    },
+    {
+      "id": "mem_merchant_tax_reform",
+      "title": "两京商税厘整折",
+      "sender": "户部左侍郎 · 顾明远",
+      "content": "臣伏见近年运河商旅繁盛，绸缎茶瓷往来如织，然各地关卡私设陋规，商税多落胥吏私囊，国库反不得其利。今拟撤并冗卡、统一三十税一，或加征豪商盐茶税，请陛下权衡。",
+      "options": [
+        {
+          "label": "裁撤冗卡，行清廉商税新章",
+          "effects": {
+            "treasury": 160,
+            "popularity": 6
+          },
+          "result_text": "行商负担骤轻，货流倍增，国库实收商税反较往年大涨。"
+        },
+        {
+          "label": "重征豪商盐茶税以充府库",
+          "effects": {
+            "treasury": 300,
+            "popularity": -8
+          },
+          "result_text": "国库立得巨款，但盐茶市价应声上扬，小民怨声渐起。"
+        },
+        {
+          "label": "减免民生百货税，藏富于民",
+          "effects": {
+            "treasury": -100,
+            "popularity": 10
+          },
+          "result_text": "市井米布价平，商贩称便，京畿与江南民心愈加归附。"
+        }
+      ]
+    },
+    {
+      "id": "mem_autumn_tax_levy",
+      "title": "秋粮折银催征折",
+      "sender": "户部主事 · 周维新",
+      "content": "今岁中原风调雨顺，秋收在望。然国库历年开销浩繁，若按旧例全征本色谷米，转运损耗颇大；若改令部分州县折纳纹银，虽可速充帑藏，却恐粮商趁机压价伤农。敬候圣断。",
+      "options": [
+        {
+          "label": "仍收本色秋粮，充实京通官仓",
+          "effects": {
+            "treasury": -50,
+            "grain": 240,
+            "popularity": 4
+          },
+          "result_text": "新谷源源入仓，京师粮价平稳，百姓免受盘剥之苦。"
+        },
+        {
+          "label": "半粮半银，平抑市价兼顾国用",
+          "effects": {
+            "treasury": 150,
+            "grain": 110,
+            "popularity": 1
+          },
+          "result_text": "银粮并进，国库与官仓皆有盈余，地方执行尚称平稳。"
+        },
+        {
+          "label": "一律改征纹银，严限月底解京",
+          "effects": {
+            "treasury": 290,
+            "grain": -40,
+            "popularity": -9
+          },
+          "result_text": "纹银如数入库，然农人贱卖新谷以换银，乡里颇生怨怼。"
+        }
+      ]
+    },
+    {
+      "id": "mem_canal_dredging",
+      "title": "京杭漕运疏浚折",
+      "sender": "漕运总督 · 谢伯安",
+      "content": "启禀圣上：山东济宁一带运河河道淤塞日深，南来粮船屡屡搁浅，延误京师岁运。臣请拨专项银两调集河工疏浚清淤，并修葺闸口。若听任淤积，来春漕粮恐难如期北上。",
+      "options": [
+        {
+          "label": "准奏拨银，大修闸口疏通河道",
+          "effects": {
+            "treasury": -180,
+            "grain": 190,
+            "popularity": 5
+          },
+          "result_text": "运河水深流畅，漕船络绎抵京，京通官仓粮储大增。"
+        },
+        {
+          "label": "改征沿岸船户浚河费，朝廷少出",
+          "effects": {
+            "treasury": -40,
+            "grain": 110,
+            "popularity": -6
+          },
+          "result_text": "河道虽得疏通，但船户怨声四起，沿河商旅略有减少。"
+        }
+      ]
+    },
+    {
+      "id": "mem_granary_audit",
+      "title": "清查州县官仓亏空折",
+      "sender": "监察御史 · 林肃",
+      "content": "臣奉命巡按直隶，暗访数县常平仓，发现账面存粮丰足，实则仓内多为陈腐霉米，显系贪官监守自盗、虚报冒领。若彻查到底，必触动盘根错节之地方官绅，请陛下明示。",
+      "options": [
+        {
+          "label": "派钦差彻查，严追亏空补仓",
+          "effects": {
+            "treasury": 130,
+            "grain": 140,
+            "popularity": 9
+          },
+          "result_text": "数名贪墨县令落马，追缴赃银购补新粮，百姓拍手称快。"
+        },
+        {
+          "label": "责令限期暗中补齐，既往不咎",
+          "effects": {
+            "grain": 80,
+            "popularity": -4
+          },
+          "result_text": "州县官吏仓促填补亏空，虽未生大乱，却助长了敷衍之风。"
+        }
+      ]
+    },
+    {
+      "id": "mem_salt_monopoly",
+      "title": "两淮盐引整顿折",
+      "sender": "两淮盐运使 · 范允中",
+      "content": "臣查两淮盐场私盐横行，巨商勾结巡检司夹带贩卖，致官盐滞销、课税锐减。今有二策：一曰增派盐兵严缉私贩，二曰开放小商认领盐引以活盐市。究行何策，伏候宸断。",
+      "options": [
+        {
+          "label": "改行纲法，许中小盐商认引贩运",
+          "effects": {
+            "treasury": 210,
+            "popularity": 6
+          },
+          "result_text": "官盐价格回落，私盐无利可图，两淮盐课连月丰收。"
+        },
+        {
+          "label": "增兵严缉，重罚私盐与囤积大户",
+          "effects": {
+            "treasury": 160,
+            "grain": -50,
+            "popularity": -3
+          },
+          "result_text": "私贩一时收敛，然缉私兵丁滋扰乡里，民间颇有非议。"
+        }
+      ]
+    },
+    {
+      "id": "mem_spring_farming_loan",
+      "title": "青苗农具借贷折",
+      "sender": "劝农使 · 宋景行",
+      "content": "臣巡视关中诸郡，见去冬寒霜损及耕牛，不少贫户春耕乏种缺器，恐致良田荒芜。臣请由官仓借出谷种、府库贴补农具，秋后平息归还，以固农本而丰岁收，谨请圣裁。",
+      "options": [
+        {
+          "label": "准发谷种与农具补贴，免息惠农",
+          "effects": {
+            "treasury": -130,
+            "grain": 160,
+            "popularity": 11
+          },
+          "result_text": "关中田野耕声不绝，夏秋丰登在望，黎民盛赞仁政。"
+        },
+        {
+          "label": "官府按二分利放贷青苗钱",
+          "effects": {
+            "treasury": 120,
+            "grain": 70,
+            "popularity": -5
+          },
+          "result_text": "府库得息银补益，然催息严苛，贫农颇感困苦。"
+        }
+      ]
+    }
+  ]
+}

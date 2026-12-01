@@ -21,6 +21,18 @@ var grain: int = 500
 var popularity: int = 60
 
 
+func apply_effects(effects: Dictionary) -> void:
+	var delta_treasury: int = _extract_int_effect(effects, "treasury")
+	var delta_grain: int = _extract_int_effect(effects, "grain")
+	var delta_popularity: int = _extract_int_effect(effects, "popularity")
+
+	treasury = maxi(0, treasury + delta_treasury)
+	grain = maxi(0, grain + delta_grain)
+	popularity = clampi(popularity + delta_popularity, MIN_POPULARITY, MAX_POPULARITY)
+
+	state_changed.emit()
+
+
 func next_turn() -> void:
 	month += 1
 	if month > MONTHS_PER_YEAR:
@@ -51,3 +63,14 @@ func _calculate_tax_income() -> int:
 
 func _calculate_grain_consumption() -> int:
 	return BASE_GRAIN_CONSUMPTION + floori(float(popularity) * GRAIN_CONSUMPTION_PER_POPULARITY)
+
+
+func _extract_int_effect(effects: Dictionary, key: String) -> int:
+	if not effects.has(key):
+		return 0
+	var raw_value: Variant = effects[key]
+	if raw_value is int:
+		return raw_value
+	if raw_value is float:
+		return roundi(raw_value)
+	return 0

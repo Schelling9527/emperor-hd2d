@@ -1,0 +1,256 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/memorial_popup.gd" id="1_memorial_popup"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scroll_outer"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.94, 0.89, 0.77, 0.98)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.42, 0.14, 0.11, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.05, 0.02, 0.01, 0.55)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scroll_inner"]
+content_margin_left = 28.0
+content_margin_top = 20.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(0.96, 0.92, 0.82, 0.45)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.55, 0.24, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_feedback_box"]
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+bg_color = Color(0.92, 0.85, 0.66, 0.85)
+border_width_left = 4
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.16, 0.13, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.54, 0.14, 0.12, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.80, 0.62, 0.26, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue_hover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.64, 0.18, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.74, 0.32, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_defer_normal"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.85, 0.78, 0.63, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.50, 0.32, 0.18, 0.8)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="MemorialPopup" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_memorial_popup")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.03, 0.02, 0.56)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ScrollPanel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(680, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_scroll_outer")
+
+[node name="InnerFrame" type="PanelContainer" parent="CenterContainer/ScrollPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_scroll_inner")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+
+[node name="ProgressLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.52, 0.20, 0.14, 1)
+theme_override_font_sizes/font_size = 14
+text = "【早朝奏折 · 第 1 / 2 份】"
+
+[node name="DeferButton" type="Button" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.18, 0.10, 1)
+theme_override_colors/font_hover_color = Color(0.54, 0.14, 0.10, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_defer_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_defer_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_defer_normal")
+text = "暂缓"
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.09, 0.07, 1)
+theme_override_font_sizes/font_size = 26
+text = "奏折标题"
+horizontal_alignment = 1
+
+[node name="SenderLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.27, 0.14, 1)
+theme_override_font_sizes/font_size = 16
+text = "呈奏：户部尚书"
+horizontal_alignment = 1
+
+[node name="TopDivider" type="ColorRect" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.72, 0.55, 0.24, 0.75)
+
+[node name="ContentMargin" type="MarginContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="ContentLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/ContentMargin"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(580, 96)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.19, 0.12, 0.08, 1)
+theme_override_constants/line_spacing = 6
+theme_override_font_sizes/font_size = 18
+text = "奏折正文内容"
+autowrap_mode = 3
+
+[node name="BottomDivider" type="ColorRect" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.72, 0.55, 0.24, 0.75)
+
+[node name="OptionsContainer" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FeedbackContainer" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FeedbackBox" type="PanelContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/FeedbackContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_feedback_box")
+
+[node name="FeedbackVBox" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/FeedbackContainer/FeedbackBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FeedbackLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/FeedbackContainer/FeedbackBox/FeedbackVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.11, 0.09, 1)
+theme_override_font_sizes/font_size = 17
+text = "【朱批已下】朝堂反馈"
+autowrap_mode = 3
+
+[node name="EffectSummaryLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/FeedbackContainer/FeedbackBox/FeedbackVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.24, 0.12, 1)
+theme_override_font_sizes/font_size = 15
+text = "国力变动：国库 -200 / 民心 +10"
+autowrap_mode = 3
+
+[node name="ContinueButton" type="Button" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/FeedbackContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.78, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_continue_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_continue_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_continue_normal")
+theme_override_styles/focus = SubResource("StyleBoxFlat_continue_hover")
+text = "批阅下一份"

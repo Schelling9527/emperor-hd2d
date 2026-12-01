@@ -42,6 +42,8 @@ JSON 解析必须做好空值与字段缺失兜底，避免因单条配置缺字
 4. GDScript 4.7.2 编码规范
 强制静态类型：所有变量、函数参数和返回值必须显式声明类型（例如 var treasury: int = 1000、func next_turn() -> void:），数组尽可能使用类型化数组（如 Array[Dictionary] 或 Array[String]）。
 
+“禁止在 const 常量初始化中使用 PackedStringArray(...) 等构造函数，统一使用字面量 Array[String]”
+
 禁止使用 Godot 3 废弃写法：
 
 使用 await 代替 yield。
