@@ -1,13 +1,13 @@
 extends Node3D
 
-## HD-2D 金銮殿主场景控制器：挂载箱庭建筑/百官/宫灯、校准景深并驱动动画与 HUD。
+## HD-2D 金銮殿主场景控制器：挂载箱庭建筑/陈设/百官/宫灯、校准长焦景深并驱动动画与 HUD。
 
-const EMPEROR_CENTER_HEIGHT_OFFSET: float = 0.96
-const DOF_BLUR_AMOUNT: float = 0.09
-const DOF_NEAR_CLEAR_MARGIN: float = 4.0
-const DOF_FAR_CLEAR_MARGIN: float = 1.0
-const DOF_NEAR_TRANSITION: float = 4.5
-const DOF_FAR_TRANSITION: float = 5.0
+const EMPEROR_CENTER_HEIGHT_OFFSET: float = 1.23
+const DOF_BLUR_AMOUNT: float = 0.055
+const DOF_NEAR_CLEAR_MARGIN: float = 7.0
+const DOF_FAR_CLEAR_MARGIN: float = 1.8
+const DOF_NEAR_TRANSITION: float = 4.0
+const DOF_FAR_TRANSITION: float = 6.0
 
 @onready var main_camera: Camera3D = $Camera3D
 @onready var throne_hall: Node3D = $ThroneHall
@@ -50,8 +50,8 @@ func _setup_emperor_sprite() -> void:
 	emperor_idle.base_scale = emperor_sprite.scale
 	emperor_idle.phase = 0.0
 	emperor_idle.speed = 1.65
-	emperor_idle.scale_y_amplitude = 0.018
-	emperor_idle.scale_x_amplitude = 0.006
+	emperor_idle.scale_y_amplitude = 0.016
+	emperor_idle.scale_x_amplitude = 0.005
 	_idle_characters.append(emperor_idle)
 
 
@@ -96,12 +96,12 @@ func _update_lantern_flicker() -> void:
 		var flicker: float = primary_wave * 0.7 + harmonic_wave * 0.3
 
 		lantern.light.light_energy = maxf(
-			0.5,
+			0.3,
 			lantern.base_energy + flicker * lantern.amplitude
 		)
 		lantern.glow_material.emission_energy_multiplier = maxf(
-			1.0,
-			lantern.base_emission_energy + flicker * 0.32
+			0.8,
+			lantern.base_emission_energy + flicker * 0.22
 		)
 
 

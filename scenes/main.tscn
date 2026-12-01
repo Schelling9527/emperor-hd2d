@@ -4,43 +4,46 @@
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
-background_color = Color(0.06, 0.045, 0.045, 1)
+background_color = Color(0.14, 0.11, 0.1, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.92, 0.74, 0.52, 1)
-ambient_light_energy = 0.32
+ambient_light_color = Color(0.95, 0.88, 0.76, 1)
+ambient_light_energy = 0.3
 tonemap_mode = 3
-tonemap_exposure = 0.95
+tonemap_exposure = 0.88
+ssao_enabled = true
+ssao_radius = 0.85
+ssao_intensity = 1.65
 glow_enabled = true
-glow_intensity = 0.45
-glow_strength = 0.75
-glow_bloom = 0.12
+glow_intensity = 0.18
+glow_strength = 0.45
+glow_bloom = 0.04
 glow_blend_mode = 1
-glow_hdr_threshold = 1.15
+glow_hdr_threshold = 1.45
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_main"]
 dof_blur_far_enabled = true
-dof_blur_far_distance = 17.5
-dof_blur_far_transition = 5.0
+dof_blur_far_distance = 22.6
+dof_blur_far_transition = 6.0
 dof_blur_near_enabled = true
-dof_blur_near_distance = 12.5
-dof_blur_near_transition = 4.5
-dof_blur_amount = 0.09
+dof_blur_near_distance = 13.8
+dof_blur_near_transition = 4.0
+dof_blur_amount = 0.055
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
-albedo_color = Color(0.18, 0.18, 0.2, 1)
-roughness = 0.85
+albedo_color = Color(0.32, 0.29, 0.27, 1)
+roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_step1"]
-albedo_color = Color(0.28, 0.25, 0.26, 1)
-roughness = 0.8
+albedo_color = Color(0.36, 0.33, 0.31, 1)
+roughness = 0.88
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_step2"]
-albedo_color = Color(0.4, 0.12, 0.12, 1)
-roughness = 0.78
+albedo_color = Color(0.42, 0.13, 0.13, 1)
+roughness = 0.86
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_step3"]
-albedo_color = Color(0.52, 0.14, 0.13, 1)
-roughness = 0.75
+albedo_color = Color(0.48, 0.14, 0.14, 1)
+roughness = 0.84
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
 content_margin_left = 20.0
@@ -57,20 +60,29 @@ script = ExtResource("1_main_script")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
 
+[node name="MorningSunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.848048, 0.354585, -0.393807, 0, 0.743145, 0.669131, 0.529919, -0.567455, 0.630223, 0, 12, 6)
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 0.78
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_opacity = 0.72
+shadow_blur = 2.0
+directional_shadow_blend_splits = true
+
 [node name="PalaceLanternLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, -3.5)
-light_color = Color(1, 0.8, 0.48, 1)
-light_energy = 2.0
-shadow_enabled = true
-shadow_bias = 0.08
-omni_range = 18.0
-omni_attenuation = 1.25
+light_color = Color(1, 0.82, 0.54, 1)
+light_energy = 0.35
+shadow_enabled = false
+omni_range = 12.0
+omni_attenuation = 1.5
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 9.32, 9.88)
+transform = Transform3D(1, 0, 0, 0, 0.87462, 0.48481, 0, -0.48481, 0.87462, 0, 10.22, 14.32)
 attributes = SubResource("CameraAttributesPractical_main")
 current = true
-fov = 42.0
+fov = 32.0
 
 [node name="ThroneHall" type="Node3D" parent="."]
 
@@ -99,7 +111,7 @@ size = Vector3(8, 0.4, 4)
 material = SubResource("StandardMaterial3D_step3")
 
 [node name="EmperorSprite" type="Sprite3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -5.2)
+transform = Transform3D(1, 0, 0, 0, 1.28, 0, 0, 0, 1, 0, 1.2, -5.2)
 offset = Vector2(0, 16)
 pixel_size = 0.06
 billboard = 2

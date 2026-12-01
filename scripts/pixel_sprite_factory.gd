@@ -1,17 +1,21 @@
 class_name PixelSpriteFactory
 extends RefCounted
 
-## 动态生成 16x32 HD-2D 角色像素立绘贴图（皇帝、文官、武官），无需外部 PNG 资源。
+## 动态生成 HD-2D 角色像素立绘（16x32）、石砖像素地砖（32x32）与轻烟贴图，无需外部 PNG。
 
 const SPRITE_WIDTH: int = 16
 const SPRITE_HEIGHT: int = 32
 const DEFAULT_PIXEL_SIZE: float = 0.06
+const DEFAULT_VERTICAL_COMPENSATION: float = 1.28
+const FLOOR_TILE_SIZE: int = 32
+const SMOKE_PUFF_SIZE: int = 16
 
 
 static func configure_hd2d_sprite(sprite: Sprite3D, texture: ImageTexture) -> void:
 	sprite.texture = texture
 	sprite.offset = Vector2(0.0, float(SPRITE_HEIGHT) * 0.5)
 	sprite.pixel_size = DEFAULT_PIXEL_SIZE
+	sprite.scale = Vector3(1.0, DEFAULT_VERTICAL_COMPENSATION, 1.0)
 	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	sprite.shaded = true
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
@@ -183,6 +187,81 @@ static func create_military_official_texture(variant: int = 0) -> ImageTexture:
 	])
 
 	return _build_texture_from_rows(pixel_rows, palette)
+
+
+static func create_stone_brick_floor_texture() -> ImageTexture:
+	## 动态生成 32x32 灰褐色大殿石砖像素纹理（带工字拼接缝、边缘倒角与细微石纹噪点）。
+	var image: Image = Image.create_empty(
+		FLOOR_TILE_SIZE,
+		FLOOR_TILE_SIZE,
+		false,
+		Image.FORMAT_RGBA8
+	)
+
+	var grout_color: Color = Color(0.24, 0.21, 0.19, 1.0)
+	var stone_base: Color = Color(0.44, 0.40, 0.36, 1.0)
+	var stone_light: Color = Color(0.50, 0.46, 0.41, 1.0)
+	var stone_dark: Color = Color(0.37, 0.34, 0.31, 1.0)
+	var bevel_highlight: Color = Color(0.54, 0.50, 0.45, 1.0)
+	var bevel_shadow: Color = Color(0.32, 0.29, 0.26, 1.0)
+
+	for y: int in range(FLOOR_TILE_SIZE):
+		var is_upper_course: bool = y < 16
+		var local_y: int = y if is_upper_course else y - 16
+		var x_offset: int = 0 if is_upper_course else 8
+
+		for x: int in range(FLOOR_TILE_SIZE):
+			var shifted_x: int = (x + x_offset) % FLOOR_TILE_SIZE
+			var local_x: int = shifted_x % 16
+
+			# 砖块拼接灰缝（宽 1 像素）
+			if local_y == 0 or local_x == 0:
+				image.set_pixel(x, y, grout_color)
+				continue
+
+			# 砖块边缘微弱立体高光/暗边
+			if local_y == 1 or local_x == 1:
+				image.set_pixel(x, y, bevel_highlight)
+				continue
+			if local_y == 15 or local_x == 15:
+				image.set_pixel(x, y, bevel_shadow)
+				continue
+
+			# 按砖块编号与像素坐标做确定性灰褐石纹变化
+			var tile_id: int = (0 if is_upper_course else 2) + (0 if shifted_x < 16 else 1)
+			var grain_hash: int = (x * 17 + y * 31 + tile_id * 13) % 19
+			var pixel_color: Color = stone_base
+			if tile_id == 1 or tile_id == 2:
+				pixel_color = stone_base.lerp(stone_light, 0.35)
+			if grain_hash <= 2:
+				pixel_color = stone_dark
+			elif grain_hash >= 16:
+				pixel_color = stone_light
+
+			image.set_pixel(x, y, pixel_color)
+
+	return ImageTexture.create_from_image(image)
+
+
+static func create_incense_puff_texture() -> ImageTexture:
+	## 动态生成 16x16 柔和檀香轻烟粒子贴图。
+	var image: Image = Image.create_empty(
+		SMOKE_PUFF_SIZE,
+		SMOKE_PUFF_SIZE,
+		false,
+		Image.FORMAT_RGBA8
+	)
+	var center: Vector2 = Vector2(float(SMOKE_PUFF_SIZE - 1) * 0.5, float(SMOKE_PUFF_SIZE - 1) * 0.5)
+	var max_radius: float = float(SMOKE_PUFF_SIZE) * 0.48
+
+	for y: int in range(SMOKE_PUFF_SIZE):
+		for x: int in range(SMOKE_PUFF_SIZE):
+			var dist: float = Vector2(float(x), float(y)).distance_to(center)
+			var t: float = clampf(1.0 - dist / max_radius, 0.0, 1.0)
+			var alpha: float = t * t * 0.85
+			image.set_pixel(x, y, Color(0.95, 0.96, 0.98, alpha))
+
+	return ImageTexture.create_from_image(image)
 
 
 static func _build_texture_from_rows(
