@@ -22,12 +22,12 @@ glow_hdr_threshold = 1.45
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_main"]
 dof_blur_far_enabled = true
-dof_blur_far_distance = 22.6
-dof_blur_far_transition = 6.0
+dof_blur_far_distance = 24.4
+dof_blur_far_transition = 4.5
 dof_blur_near_enabled = true
-dof_blur_near_distance = 13.8
-dof_blur_near_transition = 4.0
-dof_blur_amount = 0.055
+dof_blur_near_distance = 15.2
+dof_blur_near_transition = 3.5
+dof_blur_amount = 0.06
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
 albedo_color = Color(0.32, 0.29, 0.27, 1)
@@ -46,10 +46,10 @@ albedo_color = Color(0.48, 0.14, 0.14, 1)
 roughness = 0.84
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
-content_margin_left = 20.0
-content_margin_top = 8.0
-content_margin_right = 20.0
-content_margin_bottom = 8.0
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
 bg_color = Color(0.12, 0.08, 0.08, 0.88)
 border_width_bottom = 2
 border_color = Color(0.76, 0.58, 0.24, 0.9)
@@ -79,10 +79,10 @@ omni_range = 12.0
 omni_attenuation = 1.5
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.87462, 0.48481, 0, -0.48481, 0.87462, 0, 10.22, 14.32)
+transform = Transform3D(1, 0, 0, 0, 0.942641, 0.333807, 0, -0.333807, 0.942641, 0, 7.65, 17.6)
 attributes = SubResource("CameraAttributesPractical_main")
 current = true
-fov = 32.0
+fov = 27.5
 
 [node name="ThroneHall" type="Node3D" parent="."]
 
@@ -124,7 +124,7 @@ texture_filter = 0
 [node name="TopBar" type="PanelContainer" parent="HUD"]
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 52.0
+offset_bottom = 58.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
 
@@ -143,9 +143,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -168.0
-offset_top = -68.0
+offset_top = -72.0
 offset_right = -24.0
-offset_bottom = -20.0
+offset_bottom = -24.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 18

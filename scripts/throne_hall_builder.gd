@@ -57,6 +57,18 @@ static func build_diorama(
 	var redwood_wall_mat: StandardMaterial3D = _create_material(
 		Color(0.30, 0.12, 0.10, 1.0), 0.82, 0.02
 	)
+	# 金銮殿室内红墙接入 128x128 故宫红墙像素贴图与轻度法线，压暗整体明度避免抢人物视觉焦点
+	if HD2DCharacterBuilder.apply_external_surface_textures(
+		redwood_wall_mat,
+		"res://assets/textures/wall_crimson_palace.png",
+		"res://assets/textures/wall_crimson_palace_normal.png",
+		0.42
+	):
+		redwood_wall_mat.albedo_color = Color(0.56, 0.46, 0.44, 1.0)
+		redwood_wall_mat.uv1_triplanar = true
+		redwood_wall_mat.uv1_world_triplanar = true
+		redwood_wall_mat.uv1_scale = Vector3(0.22, 0.22, 0.22)
+		redwood_wall_mat.roughness = 0.88
 	var blue_brick_mat: StandardMaterial3D = _create_material(
 		Color(0.25, 0.27, 0.30, 1.0), 0.90, 0.01
 	)
@@ -134,6 +146,7 @@ static func build_diorama(
 		crimson_tassel_mat,
 		rng
 	)
+	_build_throne_spotlight(throne_hall_root)
 	_build_officials(officials_parent, rng, result)
 	result.dust_particles = _build_golden_dust_particles(throne_hall_root)
 
@@ -184,66 +197,102 @@ static func _build_hall_architecture(
 	dado_ledge.material = stone_ledge_mat
 	arch_root.add_child(dado_ledge)
 
-	# 后墙上段：深红木宫墙
+	# 后墙上段：加高深红木宫墙，彻底封住低俯角顶部视野
 	var upper_wall: CSGBox3D = CSGBox3D.new()
 	upper_wall.name = "UpperRedwoodWall"
-	upper_wall.size = Vector3(28.0, 7.6, 0.45)
-	upper_wall.position = Vector3(0.0, 6.45, -9.45)
+	upper_wall.size = Vector3(30.0, 10.6, 0.45)
+	upper_wall.position = Vector3(0.0, 7.90, -9.45)
 	upper_wall.material = redwood_wall_mat
 	arch_root.add_child(upper_wall)
 
-	# 后墙装饰性立柱与横梁（增强古建纵深与层次）
-	var beam_heights: PackedFloat32Array = PackedFloat32Array([4.65, 6.15, 7.65])
+	# 后墙装饰性立柱与横梁（加高延展，增强古建纵深与层次）
+	var beam_heights: Array[float] = [4.65, 6.20, 7.75, 9.30]
 	for i: int in range(beam_heights.size()):
 		var y_beam: float = beam_heights[i]
 		var beam: CSGBox3D = CSGBox3D.new()
 		beam.name = "BackHorizontalBeam_%d" % (i + 1)
-		beam.size = Vector3(28.0, 0.34, 0.62)
+		beam.size = Vector3(30.0, 0.34, 0.62)
 		beam.position = Vector3(0.0, y_beam, -9.32)
 		beam.material = dark_wood_mat
 		arch_root.add_child(beam)
 
 		var gold_line: CSGBox3D = CSGBox3D.new()
 		gold_line.name = "BackBeamGoldTrim_%d" % (i + 1)
-		gold_line.size = Vector3(28.0, 0.07, 0.66)
+		gold_line.size = Vector3(30.0, 0.07, 0.66)
 		gold_line.position = Vector3(0.0, y_beam - 0.14, -9.30)
 		gold_line.material = dark_gold_mat
 		arch_root.add_child(gold_line)
 
-	var pilaster_xs: PackedFloat32Array = PackedFloat32Array([-10.2, -6.8, -3.4, 3.4, 6.8, 10.2])
+	var pilaster_xs: Array[float] = [-10.2, -6.8, -3.4, 3.4, 6.8, 10.2]
 	for i: int in range(pilaster_xs.size()):
 		var pilaster: CSGBox3D = CSGBox3D.new()
 		pilaster.name = "WallPilaster_%d" % (i + 1)
-		pilaster.size = Vector3(0.42, 7.6, 0.56)
-		pilaster.position = Vector3(pilaster_xs[i], 6.40, -9.34)
+		pilaster.size = Vector3(0.42, 10.6, 0.56)
+		pilaster.position = Vector3(pilaster_xs[i], 7.85, -9.34)
 		pilaster.material = dark_wood_mat
 		arch_root.add_child(pilaster)
 
-	# 殿顶横向大梁（连接左右盘龙柱顶部，补足宫殿屋架结构感）
-	var overhead_zs: PackedFloat32Array = PackedFloat32Array([-6.6, -3.0])
+	# 殿顶大梁与封闭藻井顶板（低视角下彻底消除顶部纯黑虚空）
+	var ceiling_deck: CSGBox3D = CSGBox3D.new()
+	ceiling_deck.name = "HallCeilingDeck"
+	ceiling_deck.size = Vector3(26.0, 0.40, 22.0)
+	ceiling_deck.position = Vector3(0.0, 8.35, -1.5)
+	ceiling_deck.material = dark_wood_mat
+	arch_root.add_child(ceiling_deck)
+
+	var overhead_zs: Array[float] = [-6.6, -3.0, 0.6]
 	for i: int in range(overhead_zs.size()):
 		var cross_beam: CSGBox3D = CSGBox3D.new()
 		cross_beam.name = "OverheadCrossBeam_%d" % (i + 1)
-		cross_beam.size = Vector3(15.2, 0.45, 0.45)
-		cross_beam.position = Vector3(0.0, 6.45, overhead_zs[i])
+		cross_beam.size = Vector3(16.0, 0.48, 0.48)
+		cross_beam.position = Vector3(0.0, 6.85, overhead_zs[i])
 		cross_beam.material = dark_wood_mat
 		arch_root.add_child(cross_beam)
 
-	# 左右两侧宫殿远墙，防止长焦广角边缘露黑
-	var side_xs: PackedFloat32Array = PackedFloat32Array([-11.6, 11.6])
+		var beam_gold: CSGBox3D = CSGBox3D.new()
+		beam_gold.name = "OverheadBeamTrim_%d" % (i + 1)
+		beam_gold.size = Vector3(16.0, 0.08, 0.52)
+		beam_gold.position = Vector3(0.0, 6.62, overhead_zs[i])
+		beam_gold.material = dark_gold_mat
+		arch_root.add_child(beam_gold)
+
+	# 屏幕顶部前景雕花横梁与深红金边宫廷垂幔（封顶边框，营造画框纵深感）
+	var front_cornice: CSGBox3D = CSGBox3D.new()
+	front_cornice.name = "ForegroundTopBeam"
+	front_cornice.size = Vector3(19.0, 0.58, 0.56)
+	front_cornice.position = Vector3(0.0, 6.32, 3.80)
+	front_cornice.material = dark_wood_mat
+	arch_root.add_child(front_cornice)
+
+	var valance_cloth: CSGBox3D = CSGBox3D.new()
+	valance_cloth.name = "ForegroundImperialValance"
+	valance_cloth.size = Vector3(18.6, 0.34, 0.16)
+	valance_cloth.position = Vector3(0.0, 5.90, 3.92)
+	valance_cloth.material = redwood_wall_mat
+	arch_root.add_child(valance_cloth)
+
+	var valance_trim: CSGBox3D = CSGBox3D.new()
+	valance_trim.name = "ForegroundValanceGoldTrim"
+	valance_trim.size = Vector3(18.6, 0.07, 0.20)
+	valance_trim.position = Vector3(0.0, 5.73, 3.94)
+	valance_trim.material = dark_gold_mat
+	arch_root.add_child(valance_trim)
+
+	# 左右两侧加高宫殿远墙，防止低俯角长焦两侧露黑
+	var side_xs: Array[float] = [-11.6, 11.6]
 	for i: int in range(side_xs.size()):
 		var side_x: float = side_xs[i]
 		var side_lower: CSGBox3D = CSGBox3D.new()
 		side_lower.name = "SideBrickWall_%d" % (i + 1)
-		side_lower.size = Vector3(0.45, 2.5, 22.0)
+		side_lower.size = Vector3(0.45, 2.5, 24.0)
 		side_lower.position = Vector3(side_x, 1.25, 0.5)
 		side_lower.material = blue_brick_mat
 		arch_root.add_child(side_lower)
 
 		var side_upper: CSGBox3D = CSGBox3D.new()
 		side_upper.name = "SideRedwoodWall_%d" % (i + 1)
-		side_upper.size = Vector3(0.45, 7.6, 22.0)
-		side_upper.position = Vector3(side_x, 6.30, 0.5)
+		side_upper.size = Vector3(0.45, 10.6, 24.0)
+		side_upper.position = Vector3(side_x, 7.80, 0.5)
 		side_upper.material = redwood_wall_mat
 		arch_root.add_child(side_upper)
 
@@ -259,8 +308,8 @@ static func _build_pillars(
 	pillars_root.name = "DragonPillars"
 	parent.add_child(pillars_root)
 
-	var z_positions: PackedFloat32Array = PackedFloat32Array([-6.6, -3.0, 0.6])
-	var x_sides: PackedFloat32Array = PackedFloat32Array([-6.8, 6.8])
+	var z_positions: Array[float] = [-6.6, -3.0, 0.6, 4.2]
+	var x_sides: Array[float] = [-6.8, 6.8]
 
 	var index: int = 0
 	for z_pos: float in z_positions:
@@ -288,9 +337,9 @@ static func _build_pillars(
 			var shaft: CSGCylinder3D = CSGCylinder3D.new()
 			shaft.name = "PillarShaft"
 			shaft.radius = 0.34
-			shaft.height = 6.2
+			shaft.height = 8.2
 			shaft.sides = 20
-			shaft.position = Vector3(0.0, 3.70, 0.0)
+			shaft.position = Vector3(0.0, 4.70, 0.0)
 			shaft.material = pillar_red_mat
 			pillar.add_child(shaft)
 
@@ -308,7 +357,7 @@ static func _build_pillars(
 			upper_ring.radius = 0.385
 			upper_ring.height = 0.24
 			upper_ring.sides = 20
-			upper_ring.position = Vector3(0.0, 4.55, 0.0)
+			upper_ring.position = Vector3(0.0, 5.45, 0.0)
 			upper_ring.material = dark_gold_mat
 			pillar.add_child(upper_ring)
 
@@ -330,35 +379,35 @@ static func _build_imperial_screen(
 	screen_base.material = dark_wood_mat
 	screen_root.add_child(screen_base)
 
-	# 五扇折屏：中屏 + 左右内屏 + 左右外屏
+	# 五扇折屏加高，低俯角下完整承托龙椅与顶部庄严背景
 	_add_screen_panel(
 		screen_root, "CenterPanel",
 		Vector3(0.0, 1.36, -7.28), 0.0,
-		2.4, 3.1, true,
+		2.5, 3.65, true,
 		dark_wood_mat, dark_gold_mat
 	)
 	_add_screen_panel(
 		screen_root, "LeftInnerPanel",
-		Vector3(-1.92, 1.36, -7.04), deg_to_rad(16.0),
-		1.55, 2.75, false,
+		Vector3(-1.98, 1.36, -7.04), deg_to_rad(16.0),
+		1.60, 3.20, false,
 		dark_wood_mat, dark_gold_mat
 	)
 	_add_screen_panel(
 		screen_root, "RightInnerPanel",
-		Vector3(1.92, 1.36, -7.04), deg_to_rad(-16.0),
-		1.55, 2.75, false,
+		Vector3(1.98, 1.36, -7.04), deg_to_rad(-16.0),
+		1.60, 3.20, false,
 		dark_wood_mat, dark_gold_mat
 	)
 	_add_screen_panel(
 		screen_root, "LeftOuterPanel",
-		Vector3(-3.16, 1.36, -6.50), deg_to_rad(32.0),
-		1.25, 2.35, false,
+		Vector3(-3.26, 1.36, -6.50), deg_to_rad(32.0),
+		1.30, 2.75, false,
 		dark_wood_mat, dark_gold_mat
 	)
 	_add_screen_panel(
 		screen_root, "RightOuterPanel",
-		Vector3(3.16, 1.36, -6.50), deg_to_rad(-32.0),
-		1.25, 2.35, false,
+		Vector3(3.26, 1.36, -6.50), deg_to_rad(-32.0),
+		1.30, 2.75, false,
 		dark_wood_mat, dark_gold_mat
 	)
 
@@ -445,10 +494,24 @@ static func _build_imperial_core_furnishings(
 	core_root.name = "ImperialCoreFurnishings"
 	parent.add_child(core_root)
 
-	# 1. 暗金雕花龙椅（位于皇帝身后 z = -5.95，高台顶面 y = 1.2）
+	# 1. 龙椅须弥垫座 + 暗金雕花龙椅（垫高至 y = 1.38，确保 20° 低俯角下皇帝上半身与面部完全高出御案）
+	var throne_plinth: CSGBox3D = CSGBox3D.new()
+	throne_plinth.name = "DragonThronePlinth"
+	throne_plinth.size = Vector3(2.45, 0.18, 1.85)
+	throne_plinth.position = Vector3(0.0, 1.30, -5.65)
+	throne_plinth.material = dark_wood_mat
+	core_root.add_child(throne_plinth)
+
+	var throne_plinth_trim: CSGBox3D = CSGBox3D.new()
+	throne_plinth_trim.name = "DragonThronePlinthTrim"
+	throne_plinth_trim.size = Vector3(2.50, 0.05, 1.90)
+	throne_plinth_trim.position = Vector3(0.0, 1.38, -5.65)
+	throne_plinth_trim.material = dark_gold_mat
+	core_root.add_child(throne_plinth_trim)
+
 	var throne: Node3D = Node3D.new()
 	throne.name = "DragonThrone"
-	throne.position = Vector3(0.0, 1.2, -5.95)
+	throne.position = Vector3(0.0, 1.38, -5.95)
 	core_root.add_child(throne)
 
 	var throne_base: CSGBox3D = CSGBox3D.new()
@@ -517,44 +580,44 @@ static func _build_imperial_core_furnishings(
 		arm_inlay.material = crimson_mat
 		throne.add_child(arm_inlay)
 
-	# 2. 明黄桌布御案（位于皇帝身前 z = -4.48，不遮挡皇帝上半身与面部）
+	# 2. 明黄桌布御案（低俯角补偿：适度调低至 0.54m 并微前移至 z = -4.22，绝不遮挡皇帝胸口与面部）
 	var desk: Node3D = Node3D.new()
 	desk.name = "ImperialDesk"
-	desk.position = Vector3(0.0, 1.2, -4.48)
+	desk.position = Vector3(0.0, 1.2, -4.22)
 	core_root.add_child(desk)
 
 	var desk_body: CSGBox3D = CSGBox3D.new()
 	desk_body.name = "DeskWoodBody"
-	desk_body.size = Vector3(1.78, 0.72, 0.58)
-	desk_body.position = Vector3(0.0, 0.36, 0.0)
+	desk_body.size = Vector3(1.76, 0.50, 0.54)
+	desk_body.position = Vector3(0.0, 0.25, 0.0)
 	desk_body.material = dark_wood_mat
 	desk.add_child(desk_body)
 
 	var cloth_top: CSGBox3D = CSGBox3D.new()
 	cloth_top.name = "YellowTableclothTop"
-	cloth_top.size = Vector3(1.88, 0.08, 0.66)
-	cloth_top.position = Vector3(0.0, 0.74, 0.0)
+	cloth_top.size = Vector3(1.86, 0.07, 0.62)
+	cloth_top.position = Vector3(0.0, 0.525, 0.0)
 	cloth_top.material = imperial_yellow_mat
 	desk.add_child(cloth_top)
 
 	var cloth_front_drape: CSGBox3D = CSGBox3D.new()
 	cloth_front_drape.name = "YellowTableclothDrape"
-	cloth_front_drape.size = Vector3(1.86, 0.64, 0.05)
-	cloth_front_drape.position = Vector3(0.0, 0.42, 0.32)
+	cloth_front_drape.size = Vector3(1.84, 0.44, 0.05)
+	cloth_front_drape.position = Vector3(0.0, 0.30, 0.30)
 	cloth_front_drape.material = imperial_yellow_mat
 	desk.add_child(cloth_front_drape)
 
 	var cloth_gold_hem: CSGBox3D = CSGBox3D.new()
 	cloth_gold_hem.name = "TableclothGoldHem"
-	cloth_gold_hem.size = Vector3(1.88, 0.08, 0.07)
-	cloth_gold_hem.position = Vector3(0.0, 0.12, 0.32)
+	cloth_gold_hem.size = Vector3(1.86, 0.07, 0.07)
+	cloth_gold_hem.position = Vector3(0.0, 0.09, 0.30)
 	cloth_gold_hem.material = dark_gold_mat
 	desk.add_child(cloth_gold_hem)
 
 	var cloth_center_stripe: CSGBox3D = CSGBox3D.new()
 	cloth_center_stripe.name = "TableclothCenterEmblem"
-	cloth_center_stripe.size = Vector3(0.46, 0.42, 0.065)
-	cloth_center_stripe.position = Vector3(0.0, 0.44, 0.325)
+	cloth_center_stripe.size = Vector3(0.44, 0.30, 0.065)
+	cloth_center_stripe.position = Vector3(0.0, 0.31, 0.305)
 	cloth_center_stripe.material = crimson_mat
 	desk.add_child(cloth_center_stripe)
 
@@ -565,16 +628,16 @@ static func _build_imperial_core_furnishings(
 	var memorial_cover_mat: StandardMaterial3D = _create_material(
 		Color(0.76, 0.20, 0.16, 1.0), 0.70, 0.02
 	)
-	_add_memorial_fold(desk, "MemorialFold_1", Vector3(-0.58, 0.80, 0.02), 0.08, memorial_cover_mat)
-	_add_memorial_fold(desk, "MemorialFold_2", Vector3(-0.57, 0.845, 0.01), -0.06, imperial_yellow_mat)
-	_add_memorial_fold(desk, "MemorialFold_3", Vector3(-0.59, 0.89, 0.02), 0.12, memorial_cover_mat)
-	_add_memorial_fold(desk, "MemorialFold_4", Vector3(-0.28, 0.80, -0.08), -0.14, memorial_cover_mat)
-	_add_memorial_fold(desk, "MemorialFold_5", Vector3(-0.27, 0.845, -0.07), 0.05, imperial_yellow_mat)
+	_add_memorial_fold(desk, "MemorialFold_1", Vector3(-0.58, 0.58, 0.02), 0.08, memorial_cover_mat)
+	_add_memorial_fold(desk, "MemorialFold_2", Vector3(-0.57, 0.62, 0.01), -0.06, imperial_yellow_mat)
+	_add_memorial_fold(desk, "MemorialFold_3", Vector3(-0.59, 0.66, 0.02), 0.12, memorial_cover_mat)
+	_add_memorial_fold(desk, "MemorialFold_4", Vector3(-0.28, 0.58, -0.08), -0.14, memorial_cover_mat)
+	_add_memorial_fold(desk, "MemorialFold_5", Vector3(-0.27, 0.62, -0.07), 0.05, imperial_yellow_mat)
 
 	var open_memorial: CSGBox3D = CSGBox3D.new()
 	open_memorial.name = "OpenMemorialScroll"
 	open_memorial.size = Vector3(0.36, 0.022, 0.22)
-	open_memorial.position = Vector3(0.04, 0.792, 0.04)
+	open_memorial.position = Vector3(0.04, 0.572, 0.04)
 	open_memorial.material = memorial_paper_mat
 	desk.add_child(open_memorial)
 
@@ -582,21 +645,21 @@ static func _build_imperial_core_furnishings(
 	var seal_pad: CSGBox3D = CSGBox3D.new()
 	seal_pad.name = "JadeSealPad"
 	seal_pad.size = Vector3(0.22, 0.025, 0.22)
-	seal_pad.position = Vector3(0.56, 0.793, 0.02)
+	seal_pad.position = Vector3(0.56, 0.573, 0.02)
 	seal_pad.material = crimson_mat
 	desk.add_child(seal_pad)
 
 	var seal_base: CSGBox3D = CSGBox3D.new()
 	seal_base.name = "JadeSealBase"
-	seal_base.size = Vector3(0.15, 0.10, 0.15)
-	seal_base.position = Vector3(0.56, 0.855, 0.02)
+	seal_base.size = Vector3(0.15, 0.09, 0.15)
+	seal_base.position = Vector3(0.56, 0.630, 0.02)
 	seal_base.material = jade_mat
 	desk.add_child(seal_base)
 
 	var seal_knob: CSGBox3D = CSGBox3D.new()
 	seal_knob.name = "JadeSealDragonKnob"
-	seal_knob.size = Vector3(0.09, 0.09, 0.09)
-	seal_knob.position = Vector3(0.56, 0.945, 0.02)
+	seal_knob.size = Vector3(0.085, 0.085, 0.085)
+	seal_knob.position = Vector3(0.56, 0.715, 0.02)
 	seal_knob.material = dark_gold_mat
 	desk.add_child(seal_knob)
 
@@ -690,8 +753,8 @@ static func _build_central_ceremonial_axis(
 	_add_carpet_riser(carpet_root, "CarpetRiser2to1", 0.40, 0.82, -1.99, carpet_red_mat, dark_gold_mat)
 	_add_carpet_flat_strip(carpet_root, "CarpetStep1", 0.415, -2.01, 0.01, carpet_red_mat, dark_gold_mat)
 	_add_carpet_riser(carpet_root, "CarpetRiser1toFloor", 0.00, 0.42, 0.01, carpet_red_mat, dark_gold_mat)
-	# 大殿中轴御道地毯（贯穿文武百官队列中间）
-	_add_carpet_flat_strip(carpet_root, "CarpetHallAisle", 0.015, 0.00, 4.80, carpet_red_mat, dark_gold_mat)
+	# 大殿中轴御道地毯（贯穿外八字百官队列中央并自然延展至前景）
+	_add_carpet_flat_strip(carpet_root, "CarpetHallAisle", 0.015, 0.00, 6.20, carpet_red_mat, dark_gold_mat)
 
 
 static func _add_balustrade_segment(
@@ -1122,10 +1185,10 @@ static func _build_palace_lanterns(
 
 	var flicker_list: Array[LanternFlickerData] = []
 	var lantern_coords: Array[Vector3] = [
-		Vector3(-5.65, 3.15, -3.0),
-		Vector3(5.65, 3.15, -3.0),
-		Vector3(-5.65, 3.15, 0.6),
-		Vector3(5.65, 3.15, 0.6),
+		Vector3(-5.55, 3.80, -3.0),
+		Vector3(5.55, 3.80, -3.0),
+		Vector3(-5.55, 3.60, 0.6),
+		Vector3(5.55, 3.60, 0.6),
 	]
 
 	for i: int in range(lantern_coords.size()):
@@ -1187,20 +1250,39 @@ static func _build_palace_lanterns(
 		tassel.material = tassel_mat
 		lantern_node.add_child(tassel)
 
+		var is_mid_row: bool = lantern_pos.z > 0.0
+		var is_right_wing: bool = lantern_pos.x > 0.0
+		var target_energy: float = 0.52
+		var target_range: float = 7.8
+		var target_color: Color = Color(1.0, 0.78, 0.44, 1.0)
+		if is_mid_row and is_right_wing:
+			# 重点照顾右班铁甲红披风武官受光，使其面部与盔甲高光与左班文官持平
+			target_energy = 0.78
+			target_range = 8.4
+			target_color = Color(1.0, 0.84, 0.56, 1.0)
+		elif is_mid_row:
+			target_energy = 0.62
+			target_range = 8.2
+			target_color = Color(1.0, 0.80, 0.48, 1.0)
+		elif is_right_wing:
+			target_energy = 0.62
+			target_range = 8.0
+			target_color = Color(1.0, 0.82, 0.52, 1.0)
+
 		var omni_light: OmniLight3D = OmniLight3D.new()
 		omni_light.name = "LanternOmniLight"
 		omni_light.position = Vector3(0.0, -0.45, 0.0)
-		omni_light.light_color = Color(1.0, 0.78, 0.44, 1.0)
-		omni_light.light_energy = 0.50
-		omni_light.omni_range = 6.5
-		omni_light.omni_attenuation = 1.6
+		omni_light.light_color = target_color
+		omni_light.light_energy = target_energy
+		omni_light.omni_range = target_range
+		omni_light.omni_attenuation = 1.35
 		omni_light.shadow_enabled = false
 		lantern_node.add_child(omni_light)
 
 		var flicker_data: LanternFlickerData = LanternFlickerData.new()
 		flicker_data.light = omni_light
 		flicker_data.glow_material = glow_mat
-		flicker_data.base_energy = 0.50
+		flicker_data.base_energy = target_energy
 		flicker_data.base_emission_energy = 1.65
 		flicker_data.phase = rng.randf_range(0.0, TAU)
 		flicker_data.speed = rng.randf_range(2.2, 3.3)
@@ -1208,6 +1290,23 @@ static func _build_palace_lanterns(
 		flicker_list.append(flicker_data)
 
 	return flicker_list
+
+
+static func _build_throne_spotlight(parent: Node3D) -> void:
+	## “御前天光”主角聚光灯：自藻井斜前上方垂落，柔光照亮龙椅上的皇帝、冠冕金饰、御案与红毯顶端。
+	var spot: SpotLight3D = SpotLight3D.new()
+	spot.name = "ThroneSpotLight"
+	spot.position = Vector3(0.0, 6.20, -2.60)
+	spot.rotation_degrees = Vector3(-55.0, 0.0, 0.0)
+	spot.light_color = Color(1.0, 0.894, 0.710, 1.0) # #FFE4B5 暖金白
+	spot.light_energy = 2.7
+	spot.spot_range = 10.5
+	spot.spot_attenuation = 1.25
+	spot.spot_angle = 31.0
+	spot.spot_angle_attenuation = 1.75
+	# 关闭聚光灯投影，由主定向光统一负责柔和阴影，避免御案在皇帝面部投下硬黑影
+	spot.shadow_enabled = false
+	parent.add_child(spot)
 
 
 static func _build_officials(
@@ -1220,27 +1319,36 @@ static func _build_officials(
 	parent.add_child(officials_root)
 
 	var bubble_texture: ImageTexture = PixelSpriteFactory.create_memorial_icon_texture()
-	var civil_textures: Array[ImageTexture] = [
-		PixelSpriteFactory.create_civil_official_texture(0),
-		PixelSpriteFactory.create_civil_official_texture(1),
+	var civil_frame_sets: Array[HD2DCharacterBuilder.CharacterFrameSet] = [
+		PixelSpriteFactory.create_civil_official_frame_set(0),
+		PixelSpriteFactory.create_civil_official_frame_set(1),
 	]
-	var military_textures: Array[ImageTexture] = [
-		PixelSpriteFactory.create_military_official_texture(0),
-		PixelSpriteFactory.create_military_official_texture(1),
+	var military_frame_sets: Array[HD2DCharacterBuilder.CharacterFrameSet] = [
+		PixelSpriteFactory.create_military_official_frame_set(0),
+		PixelSpriteFactory.create_military_official_frame_set(1),
 	]
 
+	# “外八字”错落站班（后排靠内、前排靠外且拉大 Z 距，确保 19.5° 低视角下 8 位大臣人人露全脸、气泡不重叠）
 	var civil_positions: Array[Vector3] = [
-		Vector3(-2.2, 0.0, 0.7),
-		Vector3(-3.5, 0.0, 1.1),
-		Vector3(-2.7, 0.0, 2.2),
-		Vector3(-4.1, 0.0, 2.6),
+		Vector3(-2.10, 0.0, 0.15),
+		Vector3(-3.65, 0.0, 1.00),
+		Vector3(-2.65, 0.0, 2.05),
+		Vector3(-4.30, 0.0, 2.95),
 	]
 	var military_positions: Array[Vector3] = [
-		Vector3(2.2, 0.0, 0.7),
-		Vector3(3.5, 0.0, 1.1),
-		Vector3(2.7, 0.0, 2.2),
-		Vector3(4.1, 0.0, 2.6),
+		Vector3(2.10, 0.0, 0.15),
+		Vector3(3.65, 0.0, 1.00),
+		Vector3(2.65, 0.0, 2.05),
+		Vector3(4.30, 0.0, 2.95),
 	]
+
+	var civil_depts: Array[String] = ["personnel", "revenue", "rites", "works"]
+	var civil_roster_positions: Array[String] = ["personnel", "revenue", "rites", "works"]
+	var civil_fallbacks: Array[String] = ["civil_mid", "civil_young", "civil_old", "civil_mid"]
+
+	var military_depts: Array[String] = ["war", "war", "war", "justice"]
+	var military_roster_positions: Array[String] = ["war", "local_liangguang", "", "justice"]
+	var military_fallbacks: Array[String] = ["military_old", "military_mid", "military_young", "civil_mid"]
 
 	for i: int in range(civil_positions.size()):
 		var official: CourtOfficial = CourtOfficial.new()
@@ -1248,10 +1356,13 @@ static func _build_officials(
 		official.setup(
 			"civil",
 			civil_positions[i],
-			civil_textures[i % civil_textures.size()],
+			civil_frame_sets[i % civil_frame_sets.size()],
 			bubble_texture,
 			rng.randf_range(0.0, TAU),
-			rng.randf_range(1.7, 2.25)
+			rng.randf_range(0.65, 0.90),
+			civil_depts[i],
+			civil_roster_positions[i],
+			civil_fallbacks[i]
 		)
 		officials_root.add_child(official)
 		result.civil_officials.append(official)
@@ -1262,10 +1373,13 @@ static func _build_officials(
 		official.setup(
 			"military",
 			military_positions[i],
-			military_textures[i % military_textures.size()],
+			military_frame_sets[i % military_frame_sets.size()],
 			bubble_texture,
 			rng.randf_range(0.0, TAU),
-			rng.randf_range(1.7, 2.25)
+			rng.randf_range(0.65, 0.90),
+			military_depts[i],
+			military_roster_positions[i],
+			military_fallbacks[i]
 		)
 		officials_root.add_child(official)
 		result.military_officials.append(official)

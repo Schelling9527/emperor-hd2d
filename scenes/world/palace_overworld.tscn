@@ -1,0 +1,106 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palace_overworld.gd" id="1_palace_overworld"]
+
+[sub_resource type="Environment" id="Environment_overworld"]
+background_mode = 1
+background_color = Color(0.18, 0.21, 0.24, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.58, 0.68, 0.84, 1)
+ambient_light_energy = 0.28
+tonemap_mode = 3
+tonemap_exposure = 0.92
+ssao_enabled = true
+ssao_radius = 1.35
+ssao_intensity = 1.75
+ssao_power = 1.5
+glow_enabled = true
+glow_intensity = 0.14
+glow_strength = 0.4
+glow_bloom = 0.03
+glow_blend_mode = 1
+glow_hdr_threshold = 1.45
+
+[sub_resource type="Shader" id="Shader_tilt_shift"]
+code = "shader_type canvas_item;
+
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+uniform float top_band : hint_range(0.05, 0.35) = 0.16;
+uniform float bottom_band : hint_range(0.05, 0.35) = 0.18;
+uniform float blur_radius : hint_range(0.0, 8.0) = 3.6;
+
+void fragment() {
+	float y = SCREEN_UV.y;
+	float top_mask = 1.0 - smoothstep(0.0, top_band, y);
+	float bottom_mask = smoothstep(1.0 - bottom_band, 1.0, y);
+	float raw_mask = clamp(max(top_mask, bottom_mask), 0.0, 1.0);
+	float blur_factor = smoothstep(0.0, 1.0, raw_mask);
+	blur_factor *= blur_factor;
+
+	if (blur_factor <= 0.001) {
+		discard;
+	} else {
+		vec2 px = SCREEN_PIXEL_SIZE * blur_radius * blur_factor;
+		vec4 sum = texture(screen_texture, SCREEN_UV) * 0.18;
+		sum += texture(screen_texture, SCREEN_UV + vec2(px.x, 0.0) * 0.55) * 0.11;
+		sum += texture(screen_texture, SCREEN_UV - vec2(px.x, 0.0) * 0.55) * 0.11;
+		sum += texture(screen_texture, SCREEN_UV + vec2(0.0, px.y) * 0.55) * 0.11;
+		sum += texture(screen_texture, SCREEN_UV - vec2(0.0, px.y) * 0.55) * 0.11;
+		sum += texture(screen_texture, SCREEN_UV + vec2(px.x, px.y) * 0.42) * 0.055;
+		sum += texture(screen_texture, SCREEN_UV + vec2(-px.x, px.y) * 0.42) * 0.055;
+		sum += texture(screen_texture, SCREEN_UV + vec2(px.x, -px.y) * 0.42) * 0.055;
+		sum += texture(screen_texture, SCREEN_UV + vec2(-px.x, -px.y) * 0.42) * 0.055;
+		sum += texture(screen_texture, SCREEN_UV + vec2(px.x, 0.0) * 1.15) * 0.04;
+		sum += texture(screen_texture, SCREEN_UV - vec2(px.x, 0.0) * 1.15) * 0.04;
+		sum += texture(screen_texture, SCREEN_UV + vec2(0.0, px.y) * 1.15) * 0.04;
+		sum += texture(screen_texture, SCREEN_UV - vec2(0.0, px.y) * 1.15) * 0.04;
+		COLOR = sum;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tilt_shift"]
+shader = SubResource("Shader_tilt_shift")
+shader_parameter/top_band = 0.16
+shader_parameter/bottom_band = 0.18
+shader_parameter/blur_radius = 3.6
+
+[node name="PalaceOverworld" type="Node3D"]
+script = ExtResource("1_palace_overworld")
+
+[node name="OverworldSunLight" type="DirectionalLight3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(0.669131, -0.404746, 0.623254, 0, 0.838671, 0.544639, -0.743145, -0.364435, 0.56118, 0, 42, 24)
+light_color = Color(1, 0.91, 0.761, 1)
+light_energy = 0.9
+shadow_enabled = true
+shadow_bias = 0.06
+shadow_normal_bias = 1.2
+shadow_opacity = 0.76
+shadow_blur = 1.8
+directional_shadow_max_distance = 220.0
+directional_shadow_blend_splits = true
+
+[node name="OverworldCamera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.798636, 0.601815, 0, -0.601815, 0.798636, 0, 58.98, 80.77)
+environment = SubResource("Environment_overworld")
+fov = 22.0
+far = 360.0
+
+[node name="DioramaRoot" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="TiltShiftLayer" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+layer = 0
+visible = false
+
+[node name="TiltShiftRect" type="ColorRect" parent="TiltShiftLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("ShaderMaterial_tilt_shift")

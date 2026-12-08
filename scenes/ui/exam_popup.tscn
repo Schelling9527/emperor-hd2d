@@ -1,0 +1,249 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/exam_popup.gd" id="1_exam_popup"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exam_outer"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.94, 0.89, 0.77, 0.98)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.42, 0.14, 0.11, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.05, 0.02, 0.01, 0.62)
+shadow_size = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exam_inner"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+bg_color = Color(0.96, 0.92, 0.82, 0.45)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.55, 0.24, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exam_banner"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.89, 0.82, 0.65, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.66, 0.48, 0.22, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exam_tool_normal"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.42, 0.26, 0.12, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.80, 0.62, 0.26, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exam_tool_hover"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.54, 0.34, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.74, 0.32, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exam_confirm_normal"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.54, 0.14, 0.12, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84, 0.66, 0.28, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exam_confirm_hover"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.66, 0.18, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.78, 0.36, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="ExamPopup" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_exam_popup")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.03, 0.02, 0.62)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ScrollPanel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(900, 570)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_exam_outer")
+
+[node name="InnerFrame" type="PanelContainer" parent="CenterContainer/ScrollPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_exam_inner")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderRow" type="HBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.24, 0.09, 0.07, 1)
+theme_override_font_sizes/font_size = 24
+text = "【礼部殿试 · 金榜放榜】"
+
+[node name="SelectedCountLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.16, 0.11, 1)
+theme_override_font_sizes/font_size = 16
+text = "已勾选录取：3 / 10 人"
+vertical_alignment = 1
+
+[node name="ToolbarRow" type="HBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RuleHintLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/ToolbarRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.38, 0.24, 0.13, 1)
+theme_override_font_sizes/font_size = 14
+text = "未钦点的三甲将按殿试分数自动选出（状元政+5 / 榜眼+3 / 探花+2，均增忠诚）"
+
+[node name="SelectAllButton" type="Button" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/ToolbarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.78, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_exam_tool_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_exam_tool_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_exam_tool_normal")
+text = "全选"
+
+[node name="ClearAllButton" type="Button" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/ToolbarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.78, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_exam_tool_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_exam_tool_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_exam_tool_normal")
+text = "清空"
+
+[node name="TopDivider" type="ColorRect" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.72, 0.55, 0.24, 0.75)
+
+[node name="CandidatesScroll" type="ScrollContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CandidatesList" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/CandidatesScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="PreviewBanner" type="PanelContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_exam_banner")
+
+[node name="TopThreePreviewLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/PreviewBanner"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.14, 0.10, 1)
+theme_override_font_sizes/font_size = 15
+text = "拟定三甲：状元 / 榜眼 / 探花"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ConfirmButton" type="Button" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.78, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_exam_confirm_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_exam_confirm_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_exam_confirm_normal")
+theme_override_styles/focus = SubResource("StyleBoxFlat_exam_confirm_hover")
+text = "金榜题名（确认录取）"

@@ -29,10 +29,17 @@ var _has_more_memorials: bool = false
 var _option_normal_style: StyleBoxFlat
 var _option_hover_style: StyleBoxFlat
 var _option_pressed_style: StyleBoxFlat
+var _portrait_frame_style: StyleBoxFlat
+var _sender_portrait_frame: PanelContainer
+var _sender_portrait_rect: TextureRect
+var _emperor_portrait_frame: PanelContainer
+var _emperor_portrait_rect: TextureRect
+var _decree_caption_label: Label
 
 
 func _ready() -> void:
 	_build_option_button_styles()
+	_setup_portrait_widgets()
 	defer_button.pressed.connect(_on_defer_button_pressed)
 	continue_button.pressed.connect(_on_continue_button_pressed)
 	visible = false
@@ -54,11 +61,14 @@ func open_memorial(
 	sender_label.text = "呈奏：%s" % sender_text
 	content_label.text = body_text
 
+	_refresh_memorial_portraits(memorial_data, sender_text)
 	_rebuild_option_buttons(memorial_data)
 
 	defer_button.visible = true
 	options_container.visible = true
 	feedback_container.visible = false
+	if _decree_caption_label != null:
+		_decree_caption_label.text = "【御批宸断】请陛下斟酌国本，朱批裁决"
 	visible = true
 
 
@@ -126,6 +136,12 @@ func _on_option_button_pressed(effects: Dictionary, result_text: String) -> void
 		effect_summary_label.text = "国力变动：%s" % effects_text
 
 	continue_button.text = "宣旨归班" if _has_more_memorials else "批毕归案"
+	if _decree_caption_label != null:
+		_decree_caption_label.text = "【圣旨已下】朱批既定，群臣谨遵圣裁"
+	if _emperor_portrait_rect != null:
+		var smile_tex: Texture2D = HD2DCharacterBuilder.get_emperor_portrait_texture("smile", GameState.year)
+		if smile_tex != null:
+			_emperor_portrait_rect.texture = smile_tex
 	option_selected.emit(effects, result_text)
 
 
@@ -179,3 +195,100 @@ func _build_option_button_styles() -> void:
 	_option_pressed_style = _option_normal_style.duplicate() as StyleBoxFlat
 	_option_pressed_style.bg_color = Color(0.84, 0.74, 0.54, 1.0)
 	_option_pressed_style.border_color = Color(0.50, 0.12, 0.10, 1.0)
+
+	_portrait_frame_style = StyleBoxFlat.new()
+	_portrait_frame_style.bg_color = Color(0.24, 0.15, 0.10, 0.92)
+	_portrait_frame_style.border_color = Color(0.76, 0.58, 0.24, 1.0)
+	_portrait_frame_style.set_border_width_all(2)
+	_portrait_frame_style.set_corner_radius_all(4)
+	_portrait_frame_style.content_margin_left = 2.0
+	_portrait_frame_style.content_margin_top = 2.0
+	_portrait_frame_style.content_margin_right = 2.0
+	_portrait_frame_style.content_margin_bottom = 2.0
+
+
+func _setup_portrait_widgets() -> void:
+	var vbox: VBoxContainer = sender_label.get_parent() as VBoxContainer
+	if vbox == null:
+		return
+
+	# 1. 上奏人 52x52 像素头像框与姓名并排居中
+	var sender_idx: int = sender_label.get_index()
+	var sender_row: HBoxContainer = HBoxContainer.new()
+	sender_row.name = "SenderPortraitRow"
+	sender_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	sender_row.add_theme_constant_override("separation", 12)
+	vbox.add_child(sender_row)
+	vbox.move_child(sender_row, sender_idx)
+
+	_sender_portrait_frame = PanelContainer.new()
+	_sender_portrait_frame.name = "SenderPortraitFrame"
+	_sender_portrait_frame.custom_minimum_size = Vector2(52.0, 52.0)
+	_sender_portrait_frame.add_theme_stylebox_override("panel", _portrait_frame_style)
+
+	_sender_portrait_rect = TextureRect.new()
+	_sender_portrait_rect.name = "SenderPortraitRect"
+	_sender_portrait_rect.custom_minimum_size = Vector2(48.0, 48.0)
+	_sender_portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_sender_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_sender_portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sender_portrait_frame.add_child(_sender_portrait_rect)
+	sender_row.add_child(_sender_portrait_frame)
+
+	vbox.remove_child(sender_label)
+	sender_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	sender_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	sender_row.add_child(sender_label)
+
+	# 2. 底部批复区域旁嵌入皇帝小头像（calm.png），增强君臣奏对氛围
+	var opt_idx: int = options_container.get_index()
+	var decree_row: HBoxContainer = HBoxContainer.new()
+	decree_row.name = "EmperorDecreeRow"
+	decree_row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	decree_row.add_theme_constant_override("separation", 12)
+	vbox.add_child(decree_row)
+	vbox.move_child(decree_row, opt_idx)
+
+	_emperor_portrait_frame = PanelContainer.new()
+	_emperor_portrait_frame.name = "EmperorPortraitFrame"
+	_emperor_portrait_frame.custom_minimum_size = Vector2(46.0, 46.0)
+	_emperor_portrait_frame.add_theme_stylebox_override("panel", _portrait_frame_style)
+
+	_emperor_portrait_rect = TextureRect.new()
+	_emperor_portrait_rect.name = "EmperorPortraitRect"
+	_emperor_portrait_rect.custom_minimum_size = Vector2(42.0, 42.0)
+	_emperor_portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_emperor_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_emperor_portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_emperor_portrait_frame.add_child(_emperor_portrait_rect)
+	decree_row.add_child(_emperor_portrait_frame)
+
+	_decree_caption_label = Label.new()
+	_decree_caption_label.name = "DecreeCaptionLabel"
+	_decree_caption_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_decree_caption_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_decree_caption_label.add_theme_font_size_override("font_size", 15)
+	_decree_caption_label.add_theme_color_override("font_color", Color(0.48, 0.14, 0.10, 1.0))
+	_decree_caption_label.text = "【御批宸断】请陛下斟酌国本，朱批裁决"
+	decree_row.add_child(_decree_caption_label)
+
+
+func _refresh_memorial_portraits(memorial_data: Dictionary, sender_text: String) -> void:
+	if _sender_portrait_rect != null and _sender_portrait_frame != null:
+		var matched_official: Dictionary = {}
+		if GameState.court_manager != null:
+			matched_official = GameState.court_manager.find_official_by_name(sender_text)
+		if matched_official.is_empty():
+			matched_official = {
+				"sender": sender_text,
+				"role": str(memorial_data.get("role", "civil")),
+				"id": str(memorial_data.get("id", sender_text)),
+			}
+		var sender_tex: Texture2D = HD2DCharacterBuilder.get_official_portrait_texture(matched_official, 0)
+		_sender_portrait_rect.texture = sender_tex
+		_sender_portrait_frame.visible = (sender_tex != null)
+
+	if _emperor_portrait_rect != null and _emperor_portrait_frame != null:
+		var emp_tex: Texture2D = HD2DCharacterBuilder.get_emperor_portrait_texture("calm", GameState.year)
+		_emperor_portrait_rect.texture = emp_tex
+		_emperor_portrait_frame.visible = (emp_tex != null)

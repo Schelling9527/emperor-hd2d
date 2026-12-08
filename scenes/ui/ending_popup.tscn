@@ -1,0 +1,255 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ending_popup.gd" id="1_ending_popup"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ending_outer"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.94, 0.89, 0.77, 0.98)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.42, 0.14, 0.11, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.04, 0.02, 0.01, 0.65)
+shadow_size = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ending_inner"]
+content_margin_left = 34.0
+content_margin_top = 24.0
+content_margin_right = 34.0
+content_margin_bottom = 26.0
+bg_color = Color(0.96, 0.92, 0.82, 0.5)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.74, 0.56, 0.24, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge_box"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+bg_color = Color(0.89, 0.82, 0.65, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.50, 0.22, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stats_box"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.90, 0.84, 0.69, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.66, 0.49, 0.24, 0.75)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_restart_normal"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+bg_color = Color(0.54, 0.14, 0.12, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84, 0.66, 0.28, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_restart_hover"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+bg_color = Color(0.66, 0.18, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.78, 0.36, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="EndingPopup" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ending_popup")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.02, 0.02, 0.72)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ScrollPanel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ending_outer")
+
+[node name="InnerFrame" type="PanelContainer" parent="CenterContainer/ScrollPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ending_inner")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="CategoryLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.20, 0.14, 1)
+theme_override_font_sizes/font_size = 14
+text = "【盛世青史 · 御极满载】"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.37, 0.08, 1)
+theme_override_font_sizes/font_size = 30
+text = "海晏河清，万邦来朝"
+horizontal_alignment = 1
+
+[node name="BadgeCenter" type="CenterContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+
+[node name="BadgeBox" type="PanelContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/BadgeCenter"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge_box")
+
+[node name="BadgeLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/BadgeCenter/BadgeBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.31, 0.07, 1)
+theme_override_font_sizes/font_size = 17
+text = "庙号：太宗 · 贞观盛世"
+horizontal_alignment = 1
+
+[node name="DurationLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.25, 0.14, 1)
+theme_override_font_sizes/font_size = 16
+text = "在位 3 年整（共 36 月）"
+horizontal_alignment = 1
+
+[node name="TopDivider" type="ColorRect" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.72, 0.55, 0.24, 0.8)
+
+[node name="StatsPanel" type="PanelContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_stats_box")
+
+[node name="StatsRow" type="HBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/StatsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="FinalTreasuryLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/StatsPanel/StatsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.24, 0.14, 0.09, 1)
+theme_override_font_sizes/font_size = 16
+text = "最终国库\n1000"
+horizontal_alignment = 1
+
+[node name="FinalGrainLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/StatsPanel/StatsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.24, 0.14, 0.09, 1)
+theme_override_font_sizes/font_size = 16
+text = "最终粮草\n500"
+horizontal_alignment = 1
+
+[node name="FinalPopularityLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/StatsPanel/StatsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.24, 0.14, 0.09, 1)
+theme_override_font_sizes/font_size = 16
+text = "最终民心\n60"
+horizontal_alignment = 1
+
+[node name="EpilogueMargin" type="MarginContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="EpilogueLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/EpilogueMargin"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(540, 84)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.13, 0.09, 1)
+theme_override_constants/line_spacing = 6
+theme_override_font_sizes/font_size = 17
+text = "史官评语正文"
+autowrap_mode = 3
+
+[node name="BottomDivider" type="ColorRect" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.72, 0.55, 0.24, 0.8)
+
+[node name="RestartButton" type="Button" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.78, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/focus = SubResource("StyleBoxFlat_restart_hover")
+text = "重新登基"

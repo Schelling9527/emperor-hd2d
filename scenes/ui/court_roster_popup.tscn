@@ -1,0 +1,298 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/court_roster_popup.gd" id="1_court_roster_popup"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_roster_outer"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.94, 0.89, 0.77, 0.98)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.42, 0.14, 0.11, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.05, 0.02, 0.01, 0.58)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_roster_inner"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+bg_color = Color(0.96, 0.92, 0.82, 0.45)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.55, 0.24, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_roster_banner"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.89, 0.82, 0.65, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.66, 0.48, 0.22, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_active"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.54, 0.14, 0.12, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84, 0.66, 0.28, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_inactive"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.85, 0.79, 0.65, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.42, 0.24, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_roster_feedback"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.92, 0.85, 0.66, 0.86)
+border_width_left = 4
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.16, 0.13, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_roster_close_normal"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.54, 0.14, 0.12, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.80, 0.62, 0.26, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_roster_close_hover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.64, 0.18, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.74, 0.32, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="CourtRosterPopup" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_court_roster_popup")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.03, 0.02, 0.6)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ScrollPanel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(880, 560)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_roster_outer")
+
+[node name="InnerFrame" type="PanelContainer" parent="CenterContainer/ScrollPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_roster_inner")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderRow" type="HBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.24, 0.09, 0.07, 1)
+theme_override_font_sizes/font_size = 24
+text = "【朝廷官制 · 中央与地方任免】"
+
+[node name="CloseButton" type="Button" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.78, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_roster_close_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_roster_close_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_roster_close_normal")
+theme_override_styles/focus = SubResource("StyleBoxFlat_roster_close_hover")
+text = "返回大殿"
+
+[node name="StatusBanner" type="PanelContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_roster_banner")
+
+[node name="StatusVBox" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/StatusBanner"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="TurmoilStatusLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/StatusBanner/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.22, 0.12, 1)
+theme_override_font_sizes/font_size = 16
+text = "本回合中央任免：0 名（超 5 名将引发朝廷动荡）"
+horizontal_alignment = 1
+
+[node name="SelectedDeptLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/StatusBanner/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.18, 0.12, 1)
+theme_override_font_sizes/font_size = 14
+text = "当前拟任官职：吏部尚书（中央朝堂 · 核心：政务）"
+horizontal_alignment = 1
+
+[node name="Columns" type="HBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="LeftCol" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ScopeTabRow" type="HBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/Columns/LeftCol"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CentralTabButton" type="Button" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/Columns/LeftCol/ScopeTabRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.93, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab_active")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_active")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_active")
+text = "【中央朝堂 (8)】"
+
+[node name="LocalTabButton" type="Button" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/Columns/LeftCol/ScopeTabRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.28, 0.16, 0.10, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab_inactive")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_inactive")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_active")
+text = "【地方大员 (4)】"
+
+[node name="MinistriesScroll" type="ScrollContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/Columns/LeftCol"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MinistriesList" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/Columns/LeftCol/MinistriesScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="RightCol" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="RightHeader" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/Columns/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.14, 0.09, 1)
+theme_override_font_sizes/font_size = 16
+text = "候补官库（含殿试三甲与进士）"
+
+[node name="ReservesScroll" type="ScrollContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/Columns/RightCol"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ReservesList" type="VBoxContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/Columns/RightCol/ReservesScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="FeedbackBox" type="PanelContainer" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_roster_feedback")
+
+[node name="RosterFeedbackLabel" type="Label" parent="CenterContainer/ScrollPanel/InnerFrame/VBoxContainer/FeedbackBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.14, 0.10, 1)
+theme_override_font_sizes/font_size = 14
+text = "任免不限次数：调动地方大员无动荡惩罚；单回合调动中央重臣超过 5 名将引发朝廷动荡。"
+autowrap_mode = 3

@@ -1,0 +1,220 @@
+{
+  "actions": [
+    {
+      "id": "personnel_audit",
+      "department": "personnel",
+      "name": "京察考课",
+      "desc": "考核在任中央重臣政绩，提升忠诚度；若查出清廉低于 50 的贪官则点名警示并追缴赃银。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "",
+      "effects": {
+        "treasury": -40
+      },
+      "special_type": "capital_audit",
+      "feedback": "吏部京察考课毕，百官肃然。"
+    },
+    {
+      "id": "personnel_promote_clean",
+      "department": "personnel",
+      "name": "举荐清流",
+      "desc": "破格提拔基层廉洁干吏、肃清庸官，整饬官场风气并赢取民望。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "",
+      "effects": {
+        "treasury": -80,
+        "popularity": 9
+      },
+      "special_type": "",
+      "feedback": "清流贤吏得蒙拔擢，朝野风气为之一新。"
+    },
+    {
+      "id": "revenue_tax_levy",
+      "department": "revenue",
+      "name": "加派赋税",
+      "desc": "令户部督催各地钱粮解京，迅速充盈国库，但会招致民怨（与开仓赈济互斥）。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "tax_vs_relief",
+      "effects": {
+        "treasury": 220,
+        "popularity": -6
+      },
+      "special_type": "",
+      "feedback": "户部督催各地赋税入库，府库大丰，民间略有微词。"
+    },
+    {
+      "id": "revenue_buy_grain",
+      "department": "revenue",
+      "name": "平价采粮",
+      "desc": "拨付国库现银向产粮大省籴谷，充实京通官仓粮草储备。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "",
+      "effects": {
+        "treasury": -160,
+        "grain": 180
+      },
+      "special_type": "",
+      "feedback": "大批新谷源源运抵京通官仓，朝廷粮储转丰。"
+    },
+    {
+      "id": "revenue_relief_grain",
+      "department": "revenue",
+      "name": "开仓赈济",
+      "desc": "开仓平粜施粥抚恤贫民，消耗官粮以大幅提升民心（与加派赋税互斥）。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "tax_vs_relief",
+      "effects": {
+        "grain": -120,
+        "popularity": 10
+      },
+      "special_type": "",
+      "feedback": "各州县开仓施粥赈民，百姓感戴皇恩，民心大振！"
+    },
+    {
+      "id": "rites_imperial_exam",
+      "department": "rites",
+      "name": "开科取士",
+      "desc": "开设殿试延揽天下贡士，十人入榜任君亲点状元、榜眼、探花并收入候补官库。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "",
+      "effects": {
+        "treasury": -120,
+        "popularity": 5
+      },
+      "special_type": "imperial_exam",
+      "feedback": "礼部殿试开榜，十名贡士齐聚金銮候君钦点。"
+    },
+    {
+      "id": "rites_rest_recover",
+      "department": "rites",
+      "name": "休养生息",
+      "desc": "宣诏轻徭薄赋、与民休息，不耗钱粮，稳健恢复民心与府库岁入。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "",
+      "effects": {
+        "treasury": 40,
+        "popularity": 5
+      },
+      "special_type": "",
+      "feedback": "朝廷颁诏休养生息，农商安业，国用民心俱有回暖。"
+    },
+    {
+      "id": "rites_incognito_tour",
+      "department": "rites",
+      "name": "微服私访",
+      "desc": "耗少量盘缠易服出宫暗察民情，触发随机市井奇遇。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "",
+      "effects": {
+        "treasury": -60
+      },
+      "special_type": "",
+      "feedback": "陛下微服巡行京畿，体察民间疾苦而归。",
+      "random_outcomes": [
+        {
+          "effects": {
+            "popularity": 12
+          },
+          "feedback": "微服巡游京郊，偶遇清廉县令秉公断案，百姓盛赞圣明！"
+        },
+        {
+          "effects": {
+            "treasury": 240
+          },
+          "feedback": "暗访市井揪出私吞税银的贪吏，抄没赃款反充国库！"
+        },
+        {
+          "effects": {
+            "popularity": 5
+          },
+          "feedback": "茶肆间听闻民怨，当场严斥苛扰胥吏，市井怨气稍平。"
+        }
+      ]
+    },
+    {
+      "id": "war_border_drill",
+      "department": "war",
+      "name": "整军演武",
+      "desc": "校场大阅整肃军纪、操练边军，振奋民心与国威（与边镇屯田互斥）。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "drill_vs_farming",
+      "effects": {
+        "treasury": -100,
+        "grain": -60,
+        "popularity": 9
+      },
+      "special_type": "",
+      "feedback": "鼓角齐鸣，三军阵型严整，京师百姓夹道观礼称威！"
+    },
+    {
+      "id": "war_military_farming",
+      "department": "war",
+      "name": "边镇屯田",
+      "desc": "命九边卫所农闲垦荒屯田，大幅增补官仓粮草（与整军演武互斥）。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "drill_vs_farming",
+      "effects": {
+        "treasury": -80,
+        "grain": 170
+      },
+      "special_type": "",
+      "feedback": "边镇屯田喜获丰收，军粮自给有余，官仓大为充实。"
+    },
+    {
+      "id": "justice_anti_corruption",
+      "department": "justice",
+      "name": "严查贪腐",
+      "desc": "刑部会同都察院严办贪墨大案，追缴赃银并正朝纲（与清狱平冤互斥）。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "harsh_vs_lenient",
+      "effects": {
+        "treasury": 170,
+        "popularity": 6
+      },
+      "special_type": "",
+      "feedback": "数起贪墨重案水落石出，赃银尽数入库，百姓拍手称快。"
+    },
+    {
+      "id": "justice_clear_prisons",
+      "department": "justice",
+      "name": "清狱平冤",
+      "desc": "遣官复审各地积案疑狱、释放无辜，大幅赢取民心（与严查贪腐互斥）。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "harsh_vs_lenient",
+      "effects": {
+        "treasury": -50,
+        "popularity": 9
+      },
+      "special_type": "",
+      "feedback": "刑部平反多起陈年冤狱，民间盛赞圣上明察仁德。"
+    },
+    {
+      "id": "works_irrigation",
+      "department": "works",
+      "name": "兴修水利",
+      "desc": "疏浚河渠、修筑农田堤堰，既保农桑增产又惠及沿岸百姓。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "",
+      "effects": {
+        "treasury": -150,
+        "grain": 160,
+        "popularity": 6
+      },
+      "special_type": "",
+      "feedback": "水利工程告竣，良田灌排无虞，官仓增粮且沿河民心渐安。"
+    },
+    {
+      "id": "works_imperial_kiln",
+      "department": "works",
+      "name": "督造官窑",
+      "desc": "调集良匠督造官窑瓷器与贡缎行销四方，为国库广开财源。",
+      "max_uses_per_turn": 1,
+      "conflict_group": "",
+      "effects": {
+        "treasury": 190,
+        "grain": -50
+      },
+      "special_type": "",
+      "feedback": "精瓷锦缎远销南北商埠，盈余悉数解入户部府库。"
+    }
+  ]
+}
